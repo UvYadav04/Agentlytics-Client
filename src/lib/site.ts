@@ -9,8 +9,7 @@ export const SITE_TAGLINE = "Autonomous AI Data Analyst for Documents, Tables & 
 export const SITE_TITLE = `${SITE_NAME} - ${SITE_TAGLINE}`;
 
 export const SITE_DESCRIPTION =
-  "Quarry is an autonomous AI data analyst that investigates your CSV, Excel, PDF documents, PostgreSQL, and MongoDB data in plain English. Get instant charts, reports, and cited dashboards.";
-
+  "Quarry is an AI data analyst that explores CSV, Excel, PDF, PostgreSQL, and MongoDB data in plain English, generating instant charts, reports, and insights."
 export const SITE_KEYWORDS = [
   "Quarry AI",
   "AI data analyst",
