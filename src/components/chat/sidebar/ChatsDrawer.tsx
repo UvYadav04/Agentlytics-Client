@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Check,
+  CheckSquare,
   ExternalLink,
   Link,
+  ListChecks,
   MessageSquarePlus,
+  Minus,
   MoreVertical,
   Pencil,
   Pin,
@@ -74,6 +78,10 @@ export default function ChatsDrawer({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => readPinnedIds(workspaceId));
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const renameInputRef = useRef<HTMLInputElement>(null);
   const activeEditIdRef = useRef<string | null>(null);
@@ -83,8 +91,48 @@ export default function ChatsDrawer({
     activeEditIdRef.current = null;
     setEditingId(null);
     setConfirmingDeleteId(null);
+    setSelectionMode(false);
+    setCheckedIds(new Set());
+    setConfirmingBulkDelete(false);
+    setBulkDeleting(false);
     setErrorMessage(null);
   }, [workspaceId]);
+
+  useEffect(() => {
+    if (chats.length === 0 && selectionMode) {
+      setSelectionMode(false);
+      setCheckedIds(new Set());
+      setConfirmingBulkDelete(false);
+      return;
+    }
+    const existingIds = new Set(chats.map((c) => c.id));
+    setCheckedIds((prev) => {
+      let changed = false;
+      for (const id of prev) {
+        if (!existingIds.has(id)) {
+          changed = true;
+          break;
+        }
+      }
+      if (!changed) return prev;
+      return new Set(Array.from(prev).filter((id) => existingIds.has(id)));
+    });
+  }, [chats, selectionMode]);
+
+  useEffect(() => {
+    if (!selectionMode) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || bulkDeleting) return;
+      if (confirmingBulkDelete) {
+        setConfirmingBulkDelete(false);
+      } else {
+        setSelectionMode(false);
+        setCheckedIds(new Set());
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectionMode, confirmingBulkDelete, bulkDeleting]);
 
   useEffect(() => {
     if (!editingId) return;
@@ -124,6 +172,8 @@ export default function ChatsDrawer({
     return chats.filter((c) => c.title.toLowerCase().includes(q));
   }, [chats, searchQuery]);
 
+  const pinnedSet = useMemo(() => new Set(pinnedIds), [pinnedIds]);
+
   const { pinnedChats, unpinnedChats } = useMemo(() => {
     const pinnedIndex = new Map(pinnedIds.map((id, idx) => [id, idx]));
     const pinned: Chat[] = [];
@@ -140,6 +190,114 @@ export default function ChatsDrawer({
     pinned.sort((a, b) => (pinnedIndex.get(a.id) ?? 0) - (pinnedIndex.get(b.id) ?? 0));
     return { pinnedChats: pinned, unpinnedChats: unpinned };
   }, [filteredChats, pinnedIds]);
+
+  const selectedCount = checkedIds.size;
+  const allVisibleSelected =
+    filteredChats.length > 0 && filteredChats.every((c) => checkedIds.has(c.id));
+  const someVisibleSelected =
+    !allVisibleSelected && filteredChats.some((c) => checkedIds.has(c.id));
+  const allSelectedPinned =
+    selectedCount > 0 && Array.from(checkedIds).every((id) => pinnedSet.has(id));
+
+  function enterSelectionMode(initialId?: string) {
+    cancelRename();
+    setConfirmingDeleteId(null);
+    setConfirmingBulkDelete(false);
+    setErrorMessage(null);
+    setSelectionMode(true);
+    setCheckedIds(initialId ? new Set([initialId]) : new Set());
+  }
+
+  function exitSelectionMode() {
+    setSelectionMode(false);
+    setCheckedIds(new Set());
+    setConfirmingBulkDelete(false);
+  }
+
+  function toggleChecked(chatId: string) {
+    setConfirmingBulkDelete(false);
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(chatId)) {
+        next.delete(chatId);
+      } else {
+        next.add(chatId);
+      }
+      return next;
+    });
+  }
+
+  function toggleSelectAllVisible() {
+    setConfirmingBulkDelete(false);
+    if (allVisibleSelected) {
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const c of filteredChats) next.delete(c.id);
+        return next;
+      });
+    } else {
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const c of filteredChats) next.add(c.id);
+        return next;
+      });
+    }
+  }
+
+  function handleBulkPinToggle() {
+    if (selectedCount === 0) return;
+    if (allSelectedPinned) {
+      updatePinnedIds((prev) => prev.filter((id) => !checkedIds.has(id)));
+    } else {
+      updatePinnedIds((prev) => {
+        const prevSet = new Set(prev);
+        const toPin = chats
+          .filter((c) => checkedIds.has(c.id) && !prevSet.has(c.id))
+          .map((c) => c.id);
+        return [...toPin, ...prev];
+      });
+    }
+  }
+
+  async function handleBulkDelete() {
+    const idsToDelete = Array.from(checkedIds);
+    if (idsToDelete.length === 0) return;
+
+    setBulkDeleting(true);
+    setErrorMessage(null);
+    const results = await Promise.allSettled(
+      idsToDelete.map((id) => deleteChat({ chatId: id, workspaceId }).unwrap())
+    );
+
+    const succeeded = new Set<string>();
+    let failedCount = 0;
+    results.forEach((res, idx) => {
+      if (res.status === "fulfilled") {
+        succeeded.add(idsToDelete[idx]);
+      } else {
+        failedCount += 1;
+      }
+    });
+
+    if (succeeded.size > 0) {
+      updatePinnedIds((prev) => prev.filter((id) => !succeeded.has(id)));
+      if (selectedId && succeeded.has(selectedId)) {
+        onSelect(null);
+      }
+    }
+
+    setBulkDeleting(false);
+    setConfirmingBulkDelete(false);
+
+    if (failedCount > 0) {
+      setCheckedIds((prev) => new Set(Array.from(prev).filter((id) => !succeeded.has(id))));
+      setErrorMessage(
+        `Couldn't delete ${failedCount} ${failedCount === 1 ? "chat" : "chats"}.`
+      );
+    } else {
+      exitSelectionMode();
+    }
+  }
 
   function startRename(id: string, currentTitle: string) {
     setConfirmingDeleteId(null);
@@ -212,10 +370,17 @@ export default function ChatsDrawer({
 
   function renderChatRow(c: Chat, isPinned: boolean) {
     const isSelected = c.id === selectedId;
+    const isChecked = checkedIds.has(c.id);
     const isEditing = editingId === c.id;
     const isConfirmingDelete = confirmingDeleteId === c.id;
 
     const menuItems: MoreMenuItem[] = [
+      {
+        key: "select",
+        label: "Select",
+        icon: CheckSquare,
+        onSelect: () => enterSelectionMode(c.id),
+      },
       {
         key: "pin",
         label: isPinned ? "Unpin" : "Pin",
@@ -259,13 +424,39 @@ export default function ChatsDrawer({
       <li
         key={c.id}
         className={`group relative rounded-xl px-2.5 py-2 transition-all ${
-          isSelected
-            ? "bg-accent-soft font-semibold text-accent-dark shadow-sm ring-1 ring-accent/20"
-            : "text-text hover:bg-bg"
+          selectionMode && isChecked
+            ? "bg-accent-soft/80 font-medium text-accent-dark ring-1 ring-accent/30"
+            : isSelected
+              ? "bg-accent-soft font-semibold text-accent-dark shadow-sm ring-1 ring-accent/20"
+              : "text-text hover:bg-bg"
         }`}
       >
         <div className="flex items-center gap-1.5">
-          {isEditing ? (
+          {selectionMode ? (
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={isChecked}
+              disabled={bulkDeleting}
+              onClick={() => toggleChecked(c.id)}
+              className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs disabled:opacity-60"
+              title={c.title}
+            >
+              <span
+                className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                  isChecked
+                    ? "border-accent bg-accent text-white"
+                    : "border-border bg-card group-hover:border-accent/60"
+                }`}
+              >
+                {isChecked && <Check className="size-3" />}
+              </span>
+              {isPinned && (
+                <Pin className="size-3 shrink-0 text-accent" />
+              )}
+              <span className="truncate">{c.title}</span>
+            </button>
+          ) : isEditing ? (
             <input
               ref={renameInputRef}
               value={draftTitle}
@@ -323,7 +514,7 @@ export default function ChatsDrawer({
           )}
         </div>
 
-        {isConfirmingDelete && (
+        {!selectionMode && isConfirmingDelete && (
           <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-rust/20 bg-rust/10 px-2.5 py-1.5 text-[11px] font-normal text-rust">
             <span className="truncate">Delete chat &amp; its items?</span>
             <div className="flex shrink-0 items-center gap-2">
@@ -361,15 +552,40 @@ export default function ChatsDrawer({
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <button
-            onClick={handleCreateNewChat}
-            disabled={creating}
-            aria-label="New chat"
-            className="flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark disabled:opacity-50"
-          >
-            <MessageSquarePlus className="size-3.5" />
-            <span>New</span>
-          </button>
+          {chats.length > 0 && (
+            <button
+              type="button"
+              onClick={() => (selectionMode ? exitSelectionMode() : enterSelectionMode())}
+              disabled={bulkDeleting}
+              aria-label={selectionMode ? "Exit selection mode" : "Select multiple chats"}
+              title={selectionMode ? "Done" : "Select chats"}
+              className={`flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-colors disabled:opacity-50 ${
+                selectionMode
+                  ? "bg-accent-soft text-accent-dark"
+                  : "border border-border bg-bg/70 text-muted hover:bg-bg hover:text-text"
+              }`}
+            >
+              {selectionMode ? (
+                <span>Done</span>
+              ) : (
+                <>
+                  <ListChecks className="size-3.5" />
+                  <span>Select</span>
+                </>
+              )}
+            </button>
+          )}
+          {!selectionMode && (
+            <button
+              onClick={handleCreateNewChat}
+              disabled={creating}
+              aria-label="New chat"
+              className="flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark disabled:opacity-50"
+            >
+              <MessageSquarePlus className="size-3.5" />
+              <span>New</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -393,6 +609,99 @@ export default function ChatsDrawer({
           )}
         </div>
       </div>
+
+      {/* Multi-select Toolbar */}
+      {selectionMode && (
+        <div className="border-b border-border/70 bg-bg/60 px-3 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={toggleSelectAllVisible}
+              disabled={filteredChats.length === 0 || bulkDeleting}
+              className="flex items-center gap-2 text-xs font-medium text-text hover:text-accent-dark disabled:opacity-40"
+            >
+              <span
+                className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                  allVisibleSelected || someVisibleSelected
+                    ? "border-accent bg-accent text-white"
+                    : "border-border bg-card"
+                }`}
+              >
+                {allVisibleSelected ? (
+                  <Check className="size-3" />
+                ) : someVisibleSelected ? (
+                  <Minus className="size-3" />
+                ) : null}
+              </span>
+              <span>
+                {selectedCount > 0 ? `${selectedCount} selected` : "Select all"}
+              </span>
+            </button>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleBulkPinToggle}
+                disabled={selectedCount === 0 || bulkDeleting}
+                title={allSelectedPinned ? "Unpin selected" : "Pin selected"}
+                className="flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-medium text-text transition-colors hover:border-accent/50 hover:text-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {allSelectedPinned ? (
+                  <>
+                    <PinOff className="size-3" />
+                    <span>Unpin</span>
+                  </>
+                ) : (
+                  <>
+                    <Pin className="size-3" />
+                    <span>Pin</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMessage(null);
+                  setConfirmingBulkDelete(true);
+                }}
+                disabled={selectedCount === 0 || bulkDeleting}
+                title="Delete selected"
+                className="flex h-7 items-center gap-1 rounded-lg border border-rust/30 bg-rust/10 px-2 text-[11px] font-medium text-rust transition-colors hover:bg-rust/20 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 className="size-3" />
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+
+          {confirmingBulkDelete && selectedCount > 0 && (
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-rust/20 bg-rust/10 px-2.5 py-1.5 text-[11px] text-rust">
+              <span className="truncate">
+                Delete {selectedCount} {selectedCount === 1 ? "chat" : "chats"} &amp; their items?
+              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={bulkDeleting}
+                  onClick={() => setConfirmingBulkDelete(false)}
+                  className="text-muted hover:text-text disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkDeleting}
+                  onClick={handleBulkDelete}
+                  className="font-bold text-rust hover:underline disabled:opacity-50"
+                >
+                  {bulkDeleting ? "Deleting..." : "Delete"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Error alert */}
       {errorMessage && (
