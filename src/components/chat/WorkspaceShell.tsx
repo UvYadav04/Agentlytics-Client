@@ -16,7 +16,7 @@ import {
 } from "@/lib/api/apiSlice";
 import { useAppDispatch } from "@/lib/hooks";
 import { getDefaultWorkspaceId } from "@/lib/hooks/useDefaultWorkspacePath";
-import type { ChatMessage, DatabaseConnection, PendingQuestion, RetryMode, Workspace } from "@/lib/types";
+import type { Chat, ChatMessage, DatabaseConnection, PendingQuestion, RetryMode, Workspace } from "@/lib/types";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
 import ChatSidebar from "@/components/chat/sidebar/ChatSidebar";
 import type { SidebarTab } from "@/components/chat/sidebar/types";
@@ -34,6 +34,9 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 }
 
 const EMPTY_WORKSPACES: Workspace[] = [];
+const EMPTY_CHATS: Chat[] = [];
+const EMPTY_DATABASES: DatabaseConnection[] = [];
+const EMPTY_MESSAGES: ChatMessage[] = [];
 
 export default function WorkspaceShell() {
   const router = useRouter();
@@ -42,6 +45,9 @@ export default function WorkspaceShell() {
 
   const workspaceId = typeof params.workspaceId === "string" ? params.workspaceId : null;
   const chatId = typeof params.chatId === "string" ? params.chatId : null;
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const { data: user, isLoading: authLoading } = useGetMeQuery();
   const { data: workspaces = EMPTY_WORKSPACES, isLoading: workspacesLoading } = useGetWorkspacesQuery(
@@ -108,7 +114,7 @@ export default function WorkspaceShell() {
     }
 
     clearRetry();
-    setCurrentMessages([]);
+    setCurrentMessages((prev) => (prev.length === 0 ? prev : EMPTY_MESSAGES));
     hydratedChatRef.current = null;
     setLiveInvestigationId(null);
     setPendingQuestion(null);
@@ -117,19 +123,19 @@ export default function WorkspaceShell() {
     setSending(false);
   }, [chatId]);
 
-  const { data: chats = [] } = useGetChatsQuery(workspaceId ?? "", { skip: !workspaceId });
-  const { data: databases = [] } = useGetDatabasesQuery(workspaceId ?? "", { skip: !workspaceId });
+  const { data: chats = EMPTY_CHATS } = useGetChatsQuery(workspaceId ?? "", { skip: !workspaceId });
+  const { data: databases = EMPTY_DATABASES } = useGetDatabasesQuery(workspaceId ?? "", { skip: !workspaceId });
   const hasConnectedDatabase = databases.some((d) => d.status === "connected") || databases.length > 0;
   const activeChatTitle = chats.find((c) => c.id === chatId)?.title;
 
-  const { data: chatMessages = [], isLoading: messagesLoading } = useGetMessagesQuery(
+  const { data: chatMessages = EMPTY_MESSAGES, isLoading: messagesLoading } = useGetMessagesQuery(
     chatId ?? "",
     { skip: !chatId }
   );
 
   useEffect(() => {
     if (!chatId) {
-      setCurrentMessages([]);
+      setCurrentMessages((prev) => (prev.length === 0 ? prev : EMPTY_MESSAGES));
       hydratedChatRef.current = null;
       return;
     }
@@ -366,7 +372,7 @@ export default function WorkspaceShell() {
     );
   }
 
-  if (authLoading) {
+  if (!mounted || authLoading) {
     return (
       <div className="flex h-[calc(100vh-57px)] items-center justify-center text-sm text-muted">
         <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />

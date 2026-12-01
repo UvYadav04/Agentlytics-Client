@@ -54,6 +54,8 @@ function writePinnedIds(workspaceId: string, ids: string[]): void {
   }
 }
 
+const EMPTY_CHATS: Chat[] = [];
+
 export default function ChatsDrawer({
   workspaceId,
   selectedId,
@@ -64,7 +66,7 @@ export default function ChatsDrawer({
   onSelect: (id: string | null) => void;
   onClose?: () => void;
 }) {
-  const { data: chats = [] } = useGetChatsQuery(workspaceId);
+  const { data: chats = EMPTY_CHATS } = useGetChatsQuery(workspaceId);
   const [createChat, { isLoading: creating }] = useCreateChatMutation();
   const [renameChat] = useRenameChatMutation();
   const [deleteChat, { isLoading: deleting }] = useDeleteChatMutation();
@@ -96,7 +98,7 @@ export default function ChatsDrawer({
 
   useEffect(() => {
     if (chats.length === 0) {
-      setCheckedIds(new Set());
+      setCheckedIds((prev) => (prev.size === 0 ? prev : new Set()));
       setConfirmingBulkDelete(false);
       return;
     }

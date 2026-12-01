@@ -413,6 +413,8 @@ function FileRow({
   );
 }
 
+const EMPTY_FILES: FileItem[] = [];
+
 export default function FilesDrawer({
   workspaceId,
   onClose,
@@ -430,7 +432,7 @@ export default function FilesDrawer({
   const [bulkRetrying, setBulkRetrying] = useState(false);
   const [bulkError, setBulkError] = useState<string | null>(null);
 
-  const { data: files = [] } = useGetFilesQuery(workspaceId, {
+  const { data: files = EMPTY_FILES } = useGetFilesQuery(workspaceId, {
     pollingInterval: poll ? 3000 : 0,
   });
   const [deleteFile] = useDeleteFileMutation();
@@ -467,7 +469,7 @@ export default function FilesDrawer({
 
   useEffect(() => {
     if (visibleFiles.length === 0) {
-      setCheckedIds(new Set());
+      setCheckedIds((prev) => (prev.size === 0 ? prev : new Set()));
       setConfirmingBulkDelete(false);
       return;
     }
