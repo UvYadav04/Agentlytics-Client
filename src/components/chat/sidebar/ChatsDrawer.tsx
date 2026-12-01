@@ -3,10 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
-  CheckSquare,
   ExternalLink,
   Link,
-  ListChecks,
   MessageSquarePlus,
   Minus,
   MoreVertical,
@@ -78,7 +76,6 @@ export default function ChatsDrawer({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => readPinnedIds(workspaceId));
-  const [selectionMode, setSelectionMode] = useState(false);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
   const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
@@ -91,7 +88,6 @@ export default function ChatsDrawer({
     activeEditIdRef.current = null;
     setEditingId(null);
     setConfirmingDeleteId(null);
-    setSelectionMode(false);
     setCheckedIds(new Set());
     setConfirmingBulkDelete(false);
     setBulkDeleting(false);
@@ -99,8 +95,7 @@ export default function ChatsDrawer({
   }, [workspaceId]);
 
   useEffect(() => {
-    if (chats.length === 0 && selectionMode) {
-      setSelectionMode(false);
+    if (chats.length === 0) {
       setCheckedIds(new Set());
       setConfirmingBulkDelete(false);
       return;
@@ -117,22 +112,21 @@ export default function ChatsDrawer({
       if (!changed) return prev;
       return new Set(Array.from(prev).filter((id) => existingIds.has(id)));
     });
-  }, [chats, selectionMode]);
+  }, [chats]);
 
   useEffect(() => {
-    if (!selectionMode) return;
+    if (checkedIds.size === 0) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape" || bulkDeleting) return;
       if (confirmingBulkDelete) {
         setConfirmingBulkDelete(false);
       } else {
-        setSelectionMode(false);
         setCheckedIds(new Set());
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectionMode, confirmingBulkDelete, bulkDeleting]);
+  }, [checkedIds.size, confirmingBulkDelete, bulkDeleting]);
 
   useEffect(() => {
     if (!editingId) return;
@@ -199,22 +193,14 @@ export default function ChatsDrawer({
   const allSelectedPinned =
     selectedCount > 0 && Array.from(checkedIds).every((id) => pinnedSet.has(id));
 
-  function enterSelectionMode(initialId?: string) {
-    cancelRename();
-    setConfirmingDeleteId(null);
-    setConfirmingBulkDelete(false);
-    setErrorMessage(null);
-    setSelectionMode(true);
-    setCheckedIds(initialId ? new Set([initialId]) : new Set());
-  }
-
-  function exitSelectionMode() {
-    setSelectionMode(false);
+  function clearSelection() {
     setCheckedIds(new Set());
     setConfirmingBulkDelete(false);
   }
 
   function toggleChecked(chatId: string) {
+    cancelRename();
+    setConfirmingDeleteId(null);
     setConfirmingBulkDelete(false);
     setCheckedIds((prev) => {
       const next = new Set(prev);
@@ -257,6 +243,7 @@ export default function ChatsDrawer({
         return [...toPin, ...prev];
       });
     }
+    clearSelection();
   }
 
   async function handleBulkDelete() {
@@ -295,7 +282,7 @@ export default function ChatsDrawer({
         `Couldn't delete ${failedCount} ${failedCount === 1 ? "chat" : "chats"}.`
       );
     } else {
-      exitSelectionMode();
+      clearSelection();
     }
   }
 
@@ -376,34 +363,40 @@ export default function ChatsDrawer({
 
     const menuItems: MoreMenuItem[] = [
       {
-        key: "select",
-        label: "Select",
-        icon: CheckSquare,
-        onSelect: () => enterSelectionMode(c.id),
-      },
-      {
         key: "pin",
         label: isPinned ? "Unpin" : "Pin",
         icon: isPinned ? PinOff : Pin,
-        onSelect: () => togglePin(c.id),
+        onSelect: () => {
+          clearSelection();
+          togglePin(c.id);
+        },
       },
       {
         key: "rename",
         label: "Rename",
         icon: Pencil,
-        onSelect: () => startRename(c.id, c.title),
+        onSelect: () => {
+          clearSelection();
+          startRename(c.id, c.title);
+        },
       },
       {
         key: "copy-link",
         label: "Copy link",
         icon: Link,
-        onSelect: () => handleCopyLink(c.id),
+        onSelect: () => {
+          clearSelection();
+          handleCopyLink(c.id);
+        },
       },
       {
         key: "open-new-tab",
         label: "Open in new tab",
         icon: ExternalLink,
-        onSelect: () => handleOpenInNewTab(c.id),
+        onSelect: () => {
+          clearSelection();
+          handleOpenInNewTab(c.id);
+        },
       },
       "separator",
       {
@@ -413,6 +406,7 @@ export default function ChatsDrawer({
         danger: true,
         disabled: deleting,
         onSelect: () => {
+          clearSelection();
           cancelRename();
           setErrorMessage(null);
           setConfirmingDeleteId(c.id);
@@ -424,39 +418,34 @@ export default function ChatsDrawer({
       <li
         key={c.id}
         className={`group relative rounded-xl px-2.5 py-2 transition-all ${
-          selectionMode && isChecked
+          isChecked
             ? "bg-accent-soft/80 font-medium text-accent-dark ring-1 ring-accent/30"
             : isSelected
               ? "bg-accent-soft font-semibold text-accent-dark shadow-sm ring-1 ring-accent/20"
               : "text-text hover:bg-bg"
         }`}
       >
-        <div className="flex items-center gap-1.5">
-          {selectionMode ? (
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={isChecked}
-              disabled={bulkDeleting}
-              onClick={() => toggleChecked(c.id)}
-              className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs disabled:opacity-60"
-              title={c.title}
-            >
-              <span
-                className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                  isChecked
-                    ? "border-accent bg-accent text-white"
-                    : "border-border bg-card group-hover:border-accent/60"
-                }`}
-              >
-                {isChecked && <Check className="size-3" />}
-              </span>
-              {isPinned && (
-                <Pin className="size-3 shrink-0 text-accent" />
-              )}
-              <span className="truncate">{c.title}</span>
-            </button>
-          ) : isEditing ? (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={isChecked}
+            aria-label={`Select ${c.title}`}
+            disabled={bulkDeleting}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleChecked(c.id);
+            }}
+            className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors disabled:opacity-60 ${
+              isChecked
+                ? "border-accent bg-accent text-white"
+                : "border-border bg-card group-hover:border-accent/60"
+            }`}
+          >
+            {isChecked && <Check className="size-3" />}
+          </button>
+
+          {isEditing ? (
             <input
               ref={renameInputRef}
               value={draftTitle}
@@ -478,20 +467,17 @@ export default function ChatsDrawer({
             <>
               <button
                 type="button"
-                onClick={() => onSelect(c.id)}
-                className="flex min-w-0 flex-1 items-center gap-2 truncate text-left text-xs"
+                onClick={() => {
+                  clearSelection();
+                  onSelect(c.id);
+                }}
+                className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-left text-xs"
                 title={c.title}
               >
-                {isPinned ? (
+                {isPinned && (
                   <Pin
                     className={`size-3 shrink-0 ${
                       isSelected ? "text-accent-dark" : "text-accent"
-                    }`}
-                  />
-                ) : (
-                  <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      isSelected ? "bg-accent" : "bg-border"
                     }`}
                   />
                 )}
@@ -514,7 +500,7 @@ export default function ChatsDrawer({
           )}
         </div>
 
-        {!selectionMode && isConfirmingDelete && (
+        {isConfirmingDelete && (
           <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-rust/20 bg-rust/10 px-2.5 py-1.5 text-[11px] font-normal text-rust">
             <span className="truncate">Delete chat &amp; its items?</span>
             <div className="flex shrink-0 items-center gap-2">
@@ -552,40 +538,18 @@ export default function ChatsDrawer({
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          {chats.length > 0 && (
-            <button
-              type="button"
-              onClick={() => (selectionMode ? exitSelectionMode() : enterSelectionMode())}
-              disabled={bulkDeleting}
-              aria-label={selectionMode ? "Exit selection mode" : "Select multiple chats"}
-              title={selectionMode ? "Done" : "Select chats"}
-              className={`flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium transition-colors disabled:opacity-50 ${
-                selectionMode
-                  ? "bg-accent-soft text-accent-dark"
-                  : "border border-border bg-bg/70 text-muted hover:bg-bg hover:text-text"
-              }`}
-            >
-              {selectionMode ? (
-                <span>Done</span>
-              ) : (
-                <>
-                  <ListChecks className="size-3.5" />
-                  <span>Select</span>
-                </>
-              )}
-            </button>
-          )}
-          {!selectionMode && (
-            <button
-              onClick={handleCreateNewChat}
-              disabled={creating}
-              aria-label="New chat"
-              className="flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark disabled:opacity-50"
-            >
-              <MessageSquarePlus className="size-3.5" />
-              <span>New</span>
-            </button>
-          )}
+          <button
+            onClick={() => {
+              clearSelection();
+              handleCreateNewChat();
+            }}
+            disabled={creating}
+            aria-label="New chat"
+            className="flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark disabled:opacity-50"
+          >
+            <MessageSquarePlus className="size-3.5" />
+            <span>New</span>
+          </button>
         </div>
       </div>
 
@@ -611,7 +575,7 @@ export default function ChatsDrawer({
       </div>
 
       {/* Multi-select Toolbar */}
-      {selectionMode && (
+      {selectedCount > 0 && (
         <div className="border-b border-border/70 bg-bg/60 px-3 py-2">
           <div className="flex items-center justify-between gap-2">
             <button
@@ -633,9 +597,7 @@ export default function ChatsDrawer({
                   <Minus className="size-3" />
                 ) : null}
               </span>
-              <span>
-                {selectedCount > 0 ? `${selectedCount} selected` : "Select all"}
-              </span>
+              <span>{selectedCount} selected</span>
             </button>
 
             <div className="flex items-center gap-1">
@@ -672,6 +634,17 @@ export default function ChatsDrawer({
                 <Trash2 className="size-3" />
                 <span>Delete</span>
               </button>
+
+              <button
+                type="button"
+                onClick={clearSelection}
+                disabled={bulkDeleting}
+                title="Cancel selection"
+                aria-label="Cancel selection"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-card text-muted transition-colors hover:text-text disabled:opacity-40"
+              >
+                <X className="size-3.5" />
+              </button>
             </div>
           </div>
 
@@ -684,7 +657,7 @@ export default function ChatsDrawer({
                 <button
                   type="button"
                   disabled={bulkDeleting}
-                  onClick={() => setConfirmingBulkDelete(false)}
+                  onClick={clearSelection}
                   className="text-muted hover:text-text disabled:opacity-50"
                 >
                   Cancel

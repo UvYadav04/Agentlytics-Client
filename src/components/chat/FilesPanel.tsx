@@ -188,7 +188,7 @@ function FileRow({
     disabled: !viewable,
   };
 
-  const menuItems: MoreMenuItem[] = file.dummy ? [viewItem] : [
+  const menuItems: MoreMenuItem[] = [
     viewItem,
     "separator",
     { key: "rename", label: "Rename", icon: Pencil, onSelect: startRename, disabled: busy },
@@ -289,9 +289,6 @@ function FileRow({
               <AlertTriangle className="size-3.5 text-gold" aria-label={file.warning}>
                 <title>{file.warning}</title>
               </AlertTriangle>
-            )}
-            {file.dummy && (
-              <span className="rounded-full bg-gold/15 px-1.5 py-0.5 text-[10px] font-medium text-accent-dark">Sample</span>
             )}
             <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${statusColor}`}>{statusLabel}</span>
             <MoreMenu items={menuItems} label={`More options for ${file.filename}`} />

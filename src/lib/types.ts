@@ -31,7 +31,6 @@ export type FileItem = {
   error: string | null;
   row_count: number | null;
   page_count: number | null;
-  dummy: boolean;
   pages_done: number | null;
   pages_total: number | null;
   warning?: string | null;
@@ -75,7 +74,6 @@ export type FileViewInfo = {
   size_bytes: number | null;
   url: string | null;
   raw: boolean;
-  dummy: boolean;
   sheets: { name: string; rows: number | null; columns: number | null }[];
 };
 
@@ -130,12 +128,28 @@ export type PendingQuestion = {
 };
 
 export type UsageInfo = {
+  credits_granted_usd: number;
+  credits_used_usd: number;
+  credits_remaining_usd: number;
+  credit_markup_multiplier: number;
+  llm_cost_usd: number;
+  billed_llm_cost_usd: number;
+  deliverable_cost_usd: number;
+  report_cost_usd: number;
+  csv_cost_usd: number;
+  dashboard_cost_usd: number;
   messages_sent: number;
   messages_limit: number;
   charts_created: number;
   charts_limit: number;
   reports_created: number;
   reports_limit: number;
+  csvs_created: number;
+  dashboards_created: number;
+  total_prompt_tokens: number;
+  total_completion_tokens: number;
+  total_tokens: number;
+  total_cost_usd: number;
 };
 
 export type ChartDetail = {

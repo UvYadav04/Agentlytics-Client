@@ -47,9 +47,9 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 type ProfileTab = "overview" | "security" | "privacy" | "usage" | "data";
 
 const METRICS = [
-  { key: "messages", label: "Messages", bar: "bg-accent", text: "text-accent-dark", icon: MessageSquare },
-  { key: "charts", label: "Charts / dashboards", bar: "bg-gold", text: "text-gold", icon: BarChart3 },
-  { key: "reports", label: "Reports", bar: "bg-plum", text: "text-plum", icon: FileText },
+  { key: "credits", label: "Credits Remaining", bar: "bg-accent", text: "text-accent-dark", icon: Sparkles },
+  { key: "tokens", label: "LLM Tokens Used", bar: "bg-gold", text: "text-gold", icon: MessageSquare },
+  { key: "deliverables", label: "Deliverables Created", bar: "bg-plum", text: "text-plum", icon: FileText },
 ] as const;
 
 function Bar({ used, limit, color }: { used: number; limit: number; color: string }) {
@@ -682,13 +682,18 @@ export default function ProfilePage() {
     );
   }
 
-  const usageByKey: Record<string, { used: number; limit: number }> = usage
+  const usageStats = usage
     ? {
-        messages: { used: usage.messages_sent, limit: usage.messages_limit },
-        charts: { used: usage.charts_created, limit: usage.charts_limit },
-        reports: { used: usage.reports_created, limit: usage.reports_limit },
+        creditsGranted: usage.credits_granted_usd ?? 5,
+        creditsUsed: usage.credits_used_usd ?? 0,
+        creditsRemaining: usage.credits_remaining_usd ?? 0,
+        billedLlm: usage.billed_llm_cost_usd ?? 0,
+        deliverableCost: usage.deliverable_cost_usd ?? 0,
+        totalTokens: usage.total_tokens ?? 0,
+        deliverablesCount:
+          (usage.reports_created ?? 0) + (usage.csvs_created ?? 0) + (usage.dashboards_created ?? 0),
       }
-    : {};
+    : null;
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
@@ -932,16 +937,15 @@ export default function ProfilePage() {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
-              Monthly Free Tier Quota
+              Credit Balance &amp; Usage
             </h3>
             <span className="text-[11px] text-muted">
-              Resets on the 1st of each month at 00:00 UTC
+              Unlimited messages · Pay-per-use from starter credits
             </span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             {METRICS.map((m, i) => {
-              const stat = usageByKey[m.key];
               const Icon = m.icon;
               return (
                 <div
@@ -955,22 +959,62 @@ export default function ProfilePage() {
                     </span>
                     <span className="font-semibold text-text">{m.label}</span>
                   </div>
-                  {!stat ? (
+                  {!usage || !usageStats ? (
                     <p className="mt-3 text-xs text-muted">Loading...</p>
+                  ) : m.key === "credits" ? (
+                    <>
+                      <div className={`mt-3 ${m.text}`}>
+                        <Sparkline
+                          seed={i + 1}
+                          end={usageStats.creditsUsed}
+                          limit={usageStats.creditsGranted}
+                        />
+                      </div>
+                      <div className="mt-2 text-2xl font-bold text-text">
+                        ${usageStats.creditsRemaining.toFixed(2)}
+                        <span className="text-sm font-normal text-muted">
+                          {" "}
+                          / ${usageStats.creditsGranted.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="mt-3">
+                        <Bar
+                          used={usageStats.creditsUsed}
+                          limit={usageStats.creditsGranted}
+                          color={m.bar}
+                        />
+                      </div>
+                      <span className="mt-1.5 block text-[10px] text-muted">
+                        ${usageStats.creditsUsed.toFixed(4)} used (${usageStats.billedLlm.toFixed(4)} LLM · $
+                        {usageStats.deliverableCost.toFixed(2)} deliverables)
+                      </span>
+                    </>
+                  ) : m.key === "tokens" ? (
+                    <>
+                      <div className={`mt-3 ${m.text}`}>
+                        <Sparkline seed={i + 1} end={usageStats.totalTokens} limit={Math.max(usageStats.totalTokens, 10000)} />
+                      </div>
+                      <div className="mt-2 text-2xl font-bold text-text">
+                        {usageStats.totalTokens.toLocaleString()}
+                        <span className="text-sm font-normal text-muted"> tokens</span>
+                      </div>
+                      <span className="mt-3 block text-[10px] text-muted">
+                        {usage.messages_sent} messages · {usage.credit_markup_multiplier}x LLM credit rate
+                      </span>
+                    </>
                   ) : (
                     <>
                       <div className={`mt-3 ${m.text}`}>
-                        <Sparkline seed={i + 1} end={stat.used} limit={stat.limit} />
+                        <Sparkline seed={i + 1} end={usageStats.deliverablesCount} limit={Math.max(usageStats.deliverablesCount, 10)} />
                       </div>
                       <div className="mt-2 text-2xl font-bold text-text">
-                        {stat.used}
-                        <span className="text-sm font-normal text-muted"> / {stat.limit}</span>
+                        {usageStats.deliverablesCount}
+                        <span className="text-sm font-normal text-muted"> created</span>
                       </div>
-                      <div className="mt-3">
-                        <Bar used={stat.used} limit={stat.limit} color={m.bar} />
-                      </div>
-                      <span className="mt-1.5 block text-[10px] text-muted">
-                        {stat.limit > 0 ? `${Math.round((stat.used / stat.limit) * 100)}% of monthly allocation` : "Unlimited"}
+                      <span className="mt-3 block text-[10px] text-muted">
+                        {usage.reports_created} reports (${usage.report_cost_usd.toFixed(2)}) · {usage.csvs_created} CSVs ($
+                        {usage.csv_cost_usd.toFixed(2)}) · {usage.dashboards_created} dashboards ($
+                        {usage.dashboard_cost_usd.toFixed(2)}, free refresh)
                       </span>
                     </>
                   )}

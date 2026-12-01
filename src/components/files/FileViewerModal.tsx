@@ -51,7 +51,7 @@ export default function FileViewerModal({ fileId, onClose }: { fileId: string; o
   }
 
   const Icon = info ? TYPE_ICON[info.file_type as keyof typeof TYPE_ICON] ?? FileText : FileText;
-  const canDownload = !!info && !info.dummy;
+  const canDownload = !!info;
   const onUnavailable = canDownload ? download : undefined;
 
   let body;
@@ -97,9 +97,7 @@ export default function FileViewerModal({ fileId, onClose }: { fileId: string; o
             </h2>
             <p className="text-[11px] text-muted">
               {info
-                ? `${info.file_type.toUpperCase()}${info.size_bytes ? ` · ${formatBytes(info.size_bytes)}` : ""}${
-                    info.dummy ? " · Sample file" : ""
-                  } · View only`
+                ? `${info.file_type.toUpperCase()}${info.size_bytes ? ` · ${formatBytes(info.size_bytes)}` : ""} · View only`
                 : ""}
             </p>
           </div>

@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Check,
   Download,
   Eye,
   FileSpreadsheet,
   FileText,
+  Minus,
   Pencil,
   Plus,
   RefreshCw,
@@ -82,6 +84,10 @@ function splitName(filename: string) {
 function FileRow({
   file,
   workspaceId,
+  checked,
+  bulkBusy,
+  onToggleCheck,
+  onActionStart,
   replaceState,
   onReplace,
   onAbortReplace,
@@ -89,6 +95,10 @@ function FileRow({
 }: {
   file: FileItem;
   workspaceId: string;
+  checked: boolean;
+  bulkBusy: boolean;
+  onToggleCheck: () => void;
+  onActionStart: () => void;
   replaceState?: ReplaceState;
   onReplace: (next: File) => void;
   onAbortReplace: () => void;
@@ -103,10 +113,11 @@ function FileRow({
   const renameRef = useRef<HTMLInputElement>(null);
   const [renameFile, { isLoading: renamingBusy }] = useRenameFileMutation();
   const [deleteFile, { isLoading: deleting }] = useDeleteFileMutation();
-  const [retryFile] = useRetryFileMutation();
+  const [retryFile, { isLoading: retrying }] = useRetryFileMutation();
   const [getDownloadUrl] = useGetFileDownloadUrlMutation();
 
   const busy = PROCESSING_STATUSES.has(file.status) || !!replaceState;
+  const isFailed = file.status === "failed" && !replaceState;
   const isSheet = file.filename.endsWith(".csv") || file.filename.endsWith(".xlsx") || file.filename.endsWith(".xls");
   const FileIcon = isSheet ? FileSpreadsheet : FileText;
 
@@ -179,64 +190,115 @@ function FileRow({
 
   const viewable = !replaceState && file.status !== "pending_upload" && file.status !== "cancelled";
 
-  const menuItems: MoreMenuItem[] = [
-    {
-      key: "view",
-      label: "Preview",
-      icon: Eye,
-      onSelect: () => openFile(file.id),
-      disabled: !viewable,
-    },
-    {
-      key: "download",
-      label: "Download",
-      icon: Download,
-      onSelect: download,
-      disabled: file.status === "pending_upload" || file.status === "cancelled",
-    },
-    {
-      key: "replace",
-      label: "Replace",
-      icon: RotateCcw,
-      disabled: busy,
-      onSelect: () => {
-        setRowError(null);
-        onDismissReplace();
-        inputRef.current?.click();
-      },
-    },
-    {
-      key: "rename",
-      label: "Rename",
-      icon: Pencil,
-      disabled: busy || renamingBusy,
-      onSelect: startRename,
-    },
-    ...(file.status === "failed" && !replaceState
-      ? [
-          {
-            key: "retry",
-            label: "Retry",
-            icon: RefreshCw,
-            disabled: busy,
-            onSelect: retry,
-          } as MoreMenuItem,
-        ]
-      : []),
-    {
-      key: "delete",
-      label: "Delete",
-      icon: Trash2,
-      danger: true,
-      disabled: deleting,
-      onSelect: () => setConfirmingDelete(true),
-    },
-  ];
+  const menuItems: MoreMenuItem[] = isFailed
+    ? [
+        {
+          key: "retry",
+          label: "Retry",
+          icon: RefreshCw,
+          disabled: busy || retrying,
+          onSelect: () => {
+            onActionStart();
+            retry();
+          },
+        },
+        {
+          key: "delete",
+          label: "Delete",
+          icon: Trash2,
+          danger: true,
+          disabled: deleting,
+          onSelect: () => {
+            onActionStart();
+            setConfirmingDelete(true);
+          },
+        },
+      ]
+    : [
+        {
+          key: "view",
+          label: "Preview",
+          icon: Eye,
+          onSelect: () => {
+            onActionStart();
+            openFile(file.id);
+          },
+          disabled: !viewable,
+        },
+        {
+          key: "download",
+          label: "Download",
+          icon: Download,
+          onSelect: () => {
+            onActionStart();
+            download();
+          },
+          disabled: file.status === "pending_upload" || file.status === "cancelled",
+        },
+        {
+          key: "replace",
+          label: "Replace",
+          icon: RotateCcw,
+          disabled: busy,
+          onSelect: () => {
+            onActionStart();
+            setRowError(null);
+            onDismissReplace();
+            inputRef.current?.click();
+          },
+        },
+        {
+          key: "rename",
+          label: "Rename",
+          icon: Pencil,
+          disabled: busy || renamingBusy,
+          onSelect: () => {
+            onActionStart();
+            startRename();
+          },
+        },
+        {
+          key: "delete",
+          label: "Delete",
+          icon: Trash2,
+          danger: true,
+          disabled: deleting,
+          onSelect: () => {
+            onActionStart();
+            setConfirmingDelete(true);
+          },
+        },
+      ];
 
   return (
-    <li className="group rounded-xl border border-border bg-card p-2.5 shadow-sm transition-all hover:border-accent/40 hover:bg-bg/40">
+    <li
+      className={`group rounded-xl border p-2.5 shadow-sm transition-all ${
+        checked
+          ? "border-accent/40 bg-accent-soft/50 ring-1 ring-accent/30"
+          : "border-border bg-card hover:border-accent/40 hover:bg-bg/40"
+      }`}
+    >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-start gap-2.5">
+        <div className="flex min-w-0 items-start gap-2">
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={checked}
+            aria-label={`Select ${file.filename}`}
+            disabled={bulkBusy}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCheck();
+            }}
+            className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border transition-colors disabled:opacity-60 ${
+              checked
+                ? "border-accent bg-accent text-white"
+                : "border-border bg-card group-hover:border-accent/60"
+            }`}
+          >
+            {checked && <Check className="size-3" />}
+          </button>
+
           <FileIcon className="mt-0.5 size-4 shrink-0 text-muted group-hover:text-accent" />
           <div className="min-w-0 flex-1">
             {renaming ? (
@@ -253,9 +315,16 @@ function FileRow({
               />
             ) : (
               <div
-                className="truncate text-xs font-medium text-text cursor-pointer hover:text-accent"
+                className={`truncate text-xs font-medium text-text ${
+                  file.status === "ready" ? "cursor-pointer hover:text-accent" : ""
+                }`}
                 title={file.filename}
-                onClick={() => file.status === "ready" && openFile(file.id)}
+                onClick={() => {
+                  if (file.status === "ready") {
+                    onActionStart();
+                    openFile(file.id);
+                  }
+                }}
               >
                 {file.filename}
               </div>
@@ -271,13 +340,33 @@ function FileRow({
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
-          {file.status === "ready" && (
+          {file.status === "ready" && !replaceState && (
             <button
-              onClick={() => openFile(file.id)}
+              type="button"
+              onClick={() => {
+                onActionStart();
+                openFile(file.id);
+              }}
               title="Preview"
+              aria-label="Preview"
               className="rounded p-1 text-muted hover:bg-bg hover:text-text"
             >
               <Eye className="size-3.5" />
+            </button>
+          )}
+          {isFailed && (
+            <button
+              type="button"
+              onClick={() => {
+                onActionStart();
+                retry();
+              }}
+              disabled={busy || retrying}
+              title="Retry processing"
+              aria-label="Retry processing"
+              className="rounded p-1 text-muted hover:bg-bg hover:text-text disabled:opacity-50"
+            >
+              <RefreshCw className={`size-3.5 ${retrying ? "animate-spin" : ""}`} />
             </button>
           )}
           <MoreMenu items={menuItems} />
@@ -335,19 +424,37 @@ export default function FilesDrawer({
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("date");
   const [poll, setPoll] = useState(true);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [confirmingBulkDelete, setConfirmingBulkDelete] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [bulkRetrying, setBulkRetrying] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
 
   const { data: files = [] } = useGetFilesQuery(workspaceId, {
     pollingInterval: poll ? 3000 : 0,
   });
+  const [deleteFile] = useDeleteFileMutation();
+  const [retryFile] = useRetryFileMutation();
   const { uploads, startUploads, cancelUpload } = useFileUploads(workspaceId);
   const { replaceStates, startReplace, abortReplace, dismissReplace } = useFileReplace(workspaceId);
+
+  const bulkBusy = bulkDeleting || bulkRetrying;
+
+  useEffect(() => {
+    setCheckedIds(new Set());
+    setConfirmingBulkDelete(false);
+    setBulkDeleting(false);
+    setBulkRetrying(false);
+    setBulkError(null);
+  }, [workspaceId]);
 
   useEffect(() => {
     setPoll(files.some((f) => PROCESSING_STATUSES.has(f.status)) || Object.keys(replaceStates).length > 0);
   }, [files, replaceStates]);
 
-  const activeUploadFileIds = new Set(
-    uploads.map((u) => u.fileId).filter((id): id is string => !!id)
+  const activeUploadFileIds = useMemo(
+    () => new Set(uploads.map((u) => u.fileId).filter((id): id is string => !!id)),
+    [uploads]
   );
 
   const visibleFiles = useMemo(() => {
@@ -357,6 +464,140 @@ export default function FilesDrawer({
     const q = searchQuery.toLowerCase();
     return sorted.filter((f) => f.filename.toLowerCase().includes(q));
   }, [files, activeUploadFileIds, sortBy, searchQuery]);
+
+  useEffect(() => {
+    if (visibleFiles.length === 0) {
+      setCheckedIds(new Set());
+      setConfirmingBulkDelete(false);
+      return;
+    }
+    const visibleIdSet = new Set(visibleFiles.map((f) => f.id));
+    setCheckedIds((prev) => {
+      let changed = false;
+      for (const id of prev) {
+        if (!visibleIdSet.has(id)) {
+          changed = true;
+          break;
+        }
+      }
+      if (!changed) return prev;
+      return new Set(Array.from(prev).filter((id) => visibleIdSet.has(id)));
+    });
+  }, [visibleFiles]);
+
+  useEffect(() => {
+    if (checkedIds.size === 0) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || bulkBusy) return;
+      if (confirmingBulkDelete) {
+        setConfirmingBulkDelete(false);
+      } else {
+        setCheckedIds(new Set());
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [checkedIds.size, confirmingBulkDelete, bulkBusy]);
+
+  const selectedCount = checkedIds.size;
+  const allVisibleSelected =
+    visibleFiles.length > 0 && visibleFiles.every((f) => checkedIds.has(f.id));
+  const someVisibleSelected =
+    !allVisibleSelected && visibleFiles.some((f) => checkedIds.has(f.id));
+  const selectedFailedIds = useMemo(
+    () =>
+      visibleFiles
+        .filter((f) => checkedIds.has(f.id) && f.status === "failed" && !replaceStates[f.id])
+        .map((f) => f.id),
+    [visibleFiles, checkedIds, replaceStates]
+  );
+
+  function clearSelection() {
+    setCheckedIds(new Set());
+    setConfirmingBulkDelete(false);
+  }
+
+  function toggleChecked(fileId: string) {
+    setConfirmingBulkDelete(false);
+    setBulkError(null);
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(fileId)) {
+        next.delete(fileId);
+      } else {
+        next.add(fileId);
+      }
+      return next;
+    });
+  }
+
+  function toggleSelectAllVisible() {
+    setConfirmingBulkDelete(false);
+    setBulkError(null);
+    if (allVisibleSelected) {
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const f of visibleFiles) next.delete(f.id);
+        return next;
+      });
+    } else {
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const f of visibleFiles) next.add(f.id);
+        return next;
+      });
+    }
+  }
+
+  async function handleBulkRetry() {
+    if (selectedFailedIds.length === 0) return;
+    setBulkRetrying(true);
+    setBulkError(null);
+    const results = await Promise.allSettled(
+      selectedFailedIds.map((fileId) => retryFile({ fileId, workspaceId }).unwrap())
+    );
+    const failedCount = results.filter((r) => r.status === "rejected").length;
+    setBulkRetrying(false);
+    clearSelection();
+    if (failedCount > 0) {
+      setBulkError(
+        `Couldn't retry ${failedCount} ${failedCount === 1 ? "file" : "files"}.`
+      );
+    }
+  }
+
+  async function handleBulkDelete() {
+    const idsToDelete = Array.from(checkedIds);
+    if (idsToDelete.length === 0) return;
+
+    setBulkDeleting(true);
+    setBulkError(null);
+    const results = await Promise.allSettled(
+      idsToDelete.map((fileId) => deleteFile({ fileId, workspaceId }).unwrap())
+    );
+
+    const succeeded = new Set<string>();
+    let failedCount = 0;
+    results.forEach((res, idx) => {
+      if (res.status === "fulfilled") {
+        succeeded.add(idsToDelete[idx]);
+      } else {
+        failedCount += 1;
+      }
+    });
+
+    setBulkDeleting(false);
+    setConfirmingBulkDelete(false);
+
+    if (failedCount > 0) {
+      setCheckedIds((prev) => new Set(Array.from(prev).filter((id) => !succeeded.has(id))));
+      setBulkError(
+        `Couldn't delete ${failedCount} ${failedCount === 1 ? "file" : "files"}.`
+      );
+    } else {
+      clearSelection();
+    }
+  }
 
   return (
     <div className="flex h-full flex-col bg-card text-text">
@@ -370,7 +611,10 @@ export default function FilesDrawer({
         </div>
         <div className="flex items-center gap-1.5">
           <button
-            onClick={() => setShowUpload(true)}
+            onClick={() => {
+              clearSelection();
+              setShowUpload(true);
+            }}
             aria-label="Upload files"
             className="flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark"
           >
@@ -413,6 +657,107 @@ export default function FilesDrawer({
           ))}
         </select>
       </div>
+
+      {/* Multi-select Toolbar */}
+      {selectedCount > 0 && (
+        <div className="border-b border-border/70 bg-bg/60 px-3 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={toggleSelectAllVisible}
+              disabled={visibleFiles.length === 0 || bulkBusy}
+              className="flex items-center gap-2 text-xs font-medium text-text hover:text-accent-dark disabled:opacity-40"
+            >
+              <span
+                className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                  allVisibleSelected || someVisibleSelected
+                    ? "border-accent bg-accent text-white"
+                    : "border-border bg-card"
+                }`}
+              >
+                {allVisibleSelected ? (
+                  <Check className="size-3" />
+                ) : someVisibleSelected ? (
+                  <Minus className="size-3" />
+                ) : null}
+              </span>
+              <span>{selectedCount} selected</span>
+            </button>
+
+            <div className="flex items-center gap-1">
+              {selectedFailedIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleBulkRetry}
+                  disabled={bulkBusy}
+                  title="Retry failed files"
+                  className="flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-medium text-text transition-colors hover:border-accent/50 hover:text-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <RefreshCw className={`size-3 ${bulkRetrying ? "animate-spin" : ""}`} />
+                  <span>Retry</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setBulkError(null);
+                  setConfirmingBulkDelete(true);
+                }}
+                disabled={selectedCount === 0 || bulkBusy}
+                title="Delete selected"
+                className="flex h-7 items-center gap-1 rounded-lg border border-rust/30 bg-rust/10 px-2 text-[11px] font-medium text-rust transition-colors hover:bg-rust/20 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 className="size-3" />
+                <span>Delete</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={clearSelection}
+                disabled={bulkBusy}
+                title="Cancel selection"
+                aria-label="Cancel selection"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-card text-muted transition-colors hover:text-text disabled:opacity-40"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {confirmingBulkDelete && selectedCount > 0 && (
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-rust/20 bg-rust/10 px-2.5 py-1.5 text-[11px] text-rust">
+              <span className="truncate">
+                Delete {selectedCount} {selectedCount === 1 ? "file" : "files"}?
+              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={clearSelection}
+                  className="text-muted hover:text-text disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={handleBulkDelete}
+                  className="font-bold text-rust hover:underline disabled:opacity-50"
+                >
+                  {bulkDeleting ? "Deleting..." : "Delete"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {bulkError && (
+        <div className="mx-3 mt-2 rounded-xl border border-rust/20 bg-rust/10 p-2 text-xs text-rust">
+          {bulkError}
+        </div>
+      )}
 
       {/* Files List */}
       <div className="flex-1 overflow-y-auto p-2">
@@ -473,6 +818,10 @@ export default function FilesDrawer({
                 key={f.id}
                 file={f}
                 workspaceId={workspaceId}
+                checked={checkedIds.has(f.id)}
+                bulkBusy={bulkBusy}
+                onToggleCheck={() => toggleChecked(f.id)}
+                onActionStart={clearSelection}
                 replaceState={replaceStates[f.id]}
                 onReplace={(next) => startReplace(f, next)}
                 onAbortReplace={() => abortReplace(f.id)}
