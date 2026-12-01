@@ -80,10 +80,10 @@ export default function WorkspaceShell() {
   const [cancelInvestigation] = useCancelInvestigationMutation();
   const [createChat] = useCreateChatMutation();
 
-  // Redirect invalid/deleted workspace IDs to the user's default workspace.
+  // Redirect missing, invalid, or deleted workspace IDs to the user's default workspace.
   useEffect(() => {
-    if (!user || workspacesLoading || workspaces.length === 0 || !workspaceId) return;
-    if (workspaces.some((w) => w.id === workspaceId)) return;
+    if (!user || workspacesLoading || workspaces.length === 0) return;
+    if (workspaceId && workspaces.some((w) => w.id === workspaceId)) return;
     const defaultId = getDefaultWorkspaceId(user, workspaces);
     if (defaultId) {
       router.replace(`/workspace/${encodeURIComponent(defaultId)}`, { scroll: false });

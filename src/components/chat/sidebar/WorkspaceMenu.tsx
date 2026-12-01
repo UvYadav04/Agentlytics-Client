@@ -7,12 +7,14 @@ import { useCreateWorkspaceMutation, useGetWorkspacesQuery } from "@/lib/api/api
 export default function WorkspaceMenu({
   selectedId,
   onSelect,
+  onCreateNew,
   isOpen,
   onClose,
   triggerRef,
 }: {
   selectedId: string | null;
   onSelect: (id: string) => void;
+  onCreateNew?: () => void;
   isOpen: boolean;
   onClose: () => void;
   triggerRef: React.RefObject<HTMLElement>;
@@ -160,7 +162,15 @@ export default function WorkspaceMenu({
           </form>
         ) : (
           <button
-            onClick={() => setCreating(true)}
+            type="button"
+            onClick={() => {
+              if (onCreateNew) {
+                onClose();
+                onCreateNew();
+              } else {
+                setCreating(true);
+              }
+            }}
             className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border py-2 text-xs font-semibold text-muted transition-colors hover:border-accent hover:bg-accent-soft/40 hover:text-accent-dark"
           >
             <Plus className="size-3.5" />

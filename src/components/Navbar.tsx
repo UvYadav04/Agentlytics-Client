@@ -16,6 +16,7 @@ export default function Navbar() {
   const workspaceHref = useDefaultWorkspaceHref("");
 
   const loading = isLoading || isFetching;
+  const isWorkspacePage = pathname.startsWith("/workspace") || pathname === "/chat";
 
   if (HIDDEN_ON.includes(pathname)) return null;
 
@@ -28,26 +29,30 @@ export default function Navbar() {
         </Link>
 
         <nav className="flex items-center gap-4">
-          <Link
-            href="/"
-            className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"
-          >
-            Home
-          </Link>
-          <Link
-            href="/about"
-            className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"
-          >
-            About
-          </Link>
+          {!isWorkspacePage && (
+            <>
+              <Link
+                href="/"
+                className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"
+              >
+                Home
+              </Link>
+              <Link
+                href="/about"
+                className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"
+              >
+                About
+              </Link>
 
-          {user && workspaceHref && (
-            <Link
-              href={workspaceHref}
-              className="hidden rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-card transition-colors hover:bg-accent-dark sm:inline-block"
-            >
-              My Workspace
-            </Link>
+              {user && workspaceHref && (
+                <Link
+                  href={workspaceHref}
+                  className="hidden rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-card transition-colors hover:bg-accent-dark sm:inline-block"
+                >
+                  My Workspace
+                </Link>
+              )}
+            </>
           )}
 
           {user && <UsageIndicator />}

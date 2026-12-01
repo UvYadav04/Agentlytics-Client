@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DatabaseConnection, Workspace } from "@/lib/types";
 import {
   useGetChatsQuery,
@@ -11,6 +11,8 @@ import {
   useGetWorkspaceReportsQuery,
 } from "@/lib/api/apiSlice";
 import SideNavPanel from "./SideNavPanel";
+import WorkspaceMenu from "./WorkspaceMenu";
+import CreateWorkspaceModal from "./CreateWorkspaceModal";
 import ChatsDrawer from "./ChatsDrawer";
 import FilesDrawer from "./FilesDrawer";
 import DatabasesDrawer from "./DatabasesDrawer";
@@ -45,6 +47,10 @@ export default function ChatSidebar({
   onNewChat: () => void;
   onConnectDatabase: (reconnectTarget?: DatabaseConnection | null) => void;
 }) {
+  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
+  const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false);
+  const workspaceTriggerRef = useRef<HTMLButtonElement>(null);
+
   // Queries to power live counts on items
   const { data: chats = [] } = useGetChatsQuery(workspaceId ?? "", { skip: !workspaceId });
   const { data: files = [] } = useGetFilesQuery(workspaceId ?? "", { skip: !workspaceId });
@@ -85,17 +91,41 @@ export default function ChatSidebar({
   }
 
   return (
-    <div className="flex h-full shrink-0">
+    <div className="relative flex h-full shrink-0">
       {/* 1. Primary Navigation Sidepanel (Compressed / Icons Only) */}
       <SideNavPanel
         activeTab={activeTab}
         drawerOpen={true}
         chatId={chatId}
+        workspaceId={workspaceId}
+        workspaces={workspaces}
+        workspaceMenuOpen={workspaceMenuOpen}
+        workspaceTriggerRef={workspaceTriggerRef}
         counts={counts}
         onToggleDrawer={() => {}}
+        onToggleWorkspaceMenu={() => setWorkspaceMenuOpen((v) => !v)}
+        onOpenCreateWorkspace={() => {
+          setWorkspaceMenuOpen(false);
+          setCreateWorkspaceOpen(true);
+        }}
         onSelectTab={handleSelectTab}
-        onNewChat={onNewChat}
       />
+
+      <WorkspaceMenu
+        selectedId={workspaceId}
+        onSelect={onSelectWorkspace}
+        onCreateNew={() => setCreateWorkspaceOpen(true)}
+        isOpen={workspaceMenuOpen}
+        onClose={() => setWorkspaceMenuOpen(false)}
+        triggerRef={workspaceTriggerRef}
+      />
+
+      {createWorkspaceOpen && (
+        <CreateWorkspaceModal
+          onClose={() => setCreateWorkspaceOpen(false)}
+          onCreated={(newWorkspaceId) => onSelectWorkspace(newWorkspaceId)}
+        />
+      )}
 
       {/* 2. Secondary Sub-Drawer Panel (Non-collapsible) */}
       <aside className="relative flex h-full w-72 sm:w-80 shrink-0 flex-col border-r border-border bg-card shadow-sm">
