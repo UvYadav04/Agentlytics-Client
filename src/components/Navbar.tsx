@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
 import BrandMark from "@/components/marketing/BrandMark";
+import UsageIndicator from "@/components/UsageIndicator";
 import { SITE_NAME } from "@/lib/site";
 
 const HIDDEN_ON = ["/login", "/signup", "/forgot-password"];
@@ -46,6 +47,8 @@ export default function Navbar() {
               My Workspace
             </Link>
           )}
+
+          {user && <UsageIndicator />}
 
           {user && (
             <Link href="/profile" title="Profile" className="shrink-0 transition-transform hover:scale-105">

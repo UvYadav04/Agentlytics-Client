@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
   BarChart3,
   Check,
   ChevronRight,
+  Coins,
   Copy,
   Database,
   Download,
@@ -20,6 +22,7 @@ import {
   Lock,
   LogOut,
   MessageSquare,
+  Plus,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -640,14 +643,29 @@ function DataExportSection({ user, workspaces }: { user: { id: string; name: str
   );
 }
 
-export default function ProfilePage() {
+function _resolveTab(raw: string | null): ProfileTab {
+  if (raw === "credits" || raw === "usage") return "usage";
+  if (raw === "overview" || raw === "security" || raw === "privacy" || raw === "data") return raw;
+  return "overview";
+}
+
+function ProfilePageContent() {
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+
   const { data: user, isLoading: loading } = useGetMeQuery();
   const { data: usage } = useGetUsageQuery(undefined, { skip: !user });
   const { data: workspaces = [] } = useGetWorkspacesQuery(undefined, { skip: !user });
   const [logout] = useLogoutMutation();
 
-  const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
+  const [activeTab, setActiveTab] = useState<ProfileTab>(() => _resolveTab(tabParam));
   const [copiedId, setCopiedId] = useState(false);
+
+  useEffect(() => {
+    if (tabParam) {
+      setActiveTab(_resolveTab(tabParam));
+    }
+  }, [tabParam]);
 
   function copyUserId() {
     if (!user) return;
@@ -784,7 +802,7 @@ export default function ProfilePage() {
             { id: "overview", label: "Overview", icon: UserIcon },
             { id: "security", label: "Security & Password", icon: Lock },
             { id: "privacy", label: "Privacy Docs & Compliance", icon: Shield },
-            { id: "usage", label: "Usage & Quotas", icon: BarChart3 },
+            { id: "usage", label: "Credits & Usage", icon: Coins },
             { id: "data", label: "Data & Controls", icon: Download },
           ] as const
         ).map((tab) => {
@@ -935,13 +953,22 @@ export default function ProfilePage() {
 
       {activeTab === "usage" && (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
-              Credit Balance &amp; Usage
-            </h3>
-            <span className="text-[11px] text-muted">
-              Unlimited messages · Pay-per-use from starter credits
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
+                Credit Balance &amp; Usage
+              </h3>
+              <span className="text-[11px] text-muted">
+                Unlimited messages · Pay-per-use from starter credits
+              </span>
+            </div>
+            <Link
+              href="/credits"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-accent-dark"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Credits</span>
+            </Link>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
@@ -1025,16 +1052,17 @@ export default function ProfilePage() {
 
           <div className="rounded-card border border-border bg-card p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h4 className="font-semibold text-sm text-text">Need higher limits for production teams?</h4>
+              <h4 className="font-semibold text-sm text-text">Running low on credits?</h4>
               <p className="text-xs text-muted mt-0.5">
-                Dedicated compute clusters, custom row limits, and multi-user organizations available upon request.
+                Top up your balance to keep running analyses, reports, CSV exports, and dashboards.
               </p>
             </div>
             <Link
-              href="/feedback"
-              className="rounded-full border border-border bg-bg px-4 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent-dark transition-all"
+              href="/credits"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-accent-dark transition-all"
             >
-              Contact Support
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Credits</span>
             </Link>
           </div>
         </div>
@@ -1044,5 +1072,20 @@ export default function ProfilePage() {
         <DataExportSection user={user} workspaces={workspaces} />
       )}
     </main>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
+          <span className="ml-2 font-medium">Loading profile...</span>
+        </div>
+      }
+    >
+      <ProfilePageContent />
+    </Suspense>
   );
 }

@@ -1,34 +1,31 @@
 "use client";
 
+import Link from "next/link";
+import { Coins } from "lucide-react";
 import { useGetMeQuery, useGetUsageQuery } from "@/lib/api/apiSlice";
-
-function formatTokens(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-  return String(n);
-}
 
 export default function UsageIndicator() {
   const { data: user } = useGetMeQuery();
   const { data: usage } = useGetUsageQuery(undefined, { skip: !user });
 
-  if (!usage) return null;
+  if (!user || !usage) return null;
 
   const remaining = usage.credits_remaining_usd ?? 0;
-  const granted = usage.credits_granted_usd ?? 5;
   const lowCredits = remaining <= 0.5;
 
   return (
-    <div className="hidden sm:flex items-center gap-3 text-xs text-muted">
-      <span className={lowCredits ? "font-semibold text-rust" : "font-medium text-text"}>
-        ${remaining.toFixed(2)} / ${granted.toFixed(2)} credits
-      </span>
-      <span className="w-1 h-1 rounded-full bg-border" />
-      <span>{formatTokens(usage.total_tokens ?? 0)} tokens</span>
-      <span className="w-1 h-1 rounded-full bg-border" />
-      <span>
-        {usage.reports_created} reports · {usage.csvs_created ?? 0} csv · {usage.dashboards_created ?? 0} dash
-      </span>
-    </div>
+    <Link
+      href="/profile?tab=usage"
+      title={`Remaining credits: $${remaining.toFixed(2)} of $${(usage.credits_granted_usd ?? 5).toFixed(2)} — Click to manage credits & usage`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+        lowCredits
+          ? "border-rust/40 bg-rust/10 text-rust hover:bg-rust/15"
+          : "border-border bg-card text-text hover:border-accent hover:text-accent-dark"
+      }`}
+    >
+      <Coins className={`h-3.5 w-3.5 ${lowCredits ? "text-rust" : "text-accent-dark"}`} />
+      <span>${remaining.toFixed(2)}</span>
+      <span className="hidden sm:inline font-normal text-muted">credits</span>
+    </Link>
   );
 }
