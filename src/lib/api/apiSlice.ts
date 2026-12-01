@@ -150,7 +150,7 @@ export const api = createApi({
     }),
     createWorkspace: builder.mutation<Workspace, string>({
       query: (name) => ({ url: "/workspaces", method: "POST", body: { name } }),
-      invalidatesTags: [{ type: "Workspace", id: "LIST" }],
+      invalidatesTags: [{ type: "Workspace", id: "LIST" }, "User"],
     }),
     renameWorkspace: builder.mutation<Workspace, { id: string; name: string }>({
       query: ({ id, name }) => ({
@@ -161,6 +161,31 @@ export const api = createApi({
       invalidatesTags: (result, error, arg) => [
         { type: "Workspace", id: arg.id },
         { type: "Workspace", id: "LIST" },
+      ],
+    }),
+    setDefaultWorkspace: builder.mutation<Workspace, string>({
+      query: (id) => ({
+        url: `/workspaces/${id}/default`,
+        method: "POST",
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: "Workspace", id },
+        { type: "Workspace", id: "LIST" },
+        "User",
+      ],
+    }),
+    deleteWorkspace: builder.mutation<
+      { ok: boolean; default_workspace_id: string | null },
+      string
+    >({
+      query: (id) => ({
+        url: `/workspaces/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: "Workspace", id },
+        { type: "Workspace", id: "LIST" },
+        "User",
       ],
     }),
     getWorkspaceCharts: builder.query<ChartSummary[], string>({
@@ -602,6 +627,8 @@ export const {
   useGetWorkspacesQuery,
   useCreateWorkspaceMutation,
   useRenameWorkspaceMutation,
+  useSetDefaultWorkspaceMutation,
+  useDeleteWorkspaceMutation,
   useGetWorkspaceChartsQuery,
   useGetWorkspaceReportsQuery,
   useGetFilesQuery,

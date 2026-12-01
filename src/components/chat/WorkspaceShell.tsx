@@ -15,6 +15,7 @@ import {
   useSendMessageMutation,
 } from "@/lib/api/apiSlice";
 import { useAppDispatch } from "@/lib/hooks";
+import { getDefaultWorkspaceId } from "@/lib/hooks/useDefaultWorkspacePath";
 import type { ChatMessage, DatabaseConnection, PendingQuestion, RetryMode, Workspace } from "@/lib/types";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
 import ChatSidebar from "@/components/chat/sidebar/ChatSidebar";
@@ -73,15 +74,15 @@ export default function WorkspaceShell() {
   const [cancelInvestigation] = useCancelInvestigationMutation();
   const [createChat] = useCreateChatMutation();
 
-  // Redirect /workspace -> /workspace/[firstWorkspaceId] once workspaces load.
+  // Redirect invalid/deleted workspace IDs to the user's default workspace.
   useEffect(() => {
-    if (workspaceId || !user || workspaces.length === 0) return;
-    const connect = searchParams.get("connect") === "database";
-    router.replace(
-      connect ? `/workspace/${workspaces[0].id}?connect=database` : `/workspace/${workspaces[0].id}`,
-      { scroll: false }
-    );
-  }, [workspaceId, user, workspaces, router, searchParams]);
+    if (!user || workspacesLoading || workspaces.length === 0 || !workspaceId) return;
+    if (workspaces.some((w) => w.id === workspaceId)) return;
+    const defaultId = getDefaultWorkspaceId(user, workspaces);
+    if (defaultId) {
+      router.replace(`/workspace/${encodeURIComponent(defaultId)}`, { scroll: false });
+    }
+  }, [workspaceId, user, workspaces, workspacesLoading, router]);
 
   // Open connect modal if navigated with ?connect=database while already inside a workspace.
   useEffect(() => {
@@ -365,7 +366,7 @@ export default function WorkspaceShell() {
     );
   }
 
-  if (authLoading || (!workspaceId && user && (workspacesLoading || workspaces.length > 0))) {
+  if (authLoading) {
     return (
       <div className="flex h-[calc(100vh-57px)] items-center justify-center text-sm text-muted">
         <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />

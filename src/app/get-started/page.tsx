@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
+import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
 import Reveal from "@/components/Reveal";
 
 
@@ -74,16 +75,19 @@ function MiniBarChart({ className = "" }: { className?: string }) {
 
 function FinalCTA() {
   const { data: user, isLoading: loading } = useGetMeQuery();
+  const workspaceHref = useDefaultWorkspaceHref("");
 
   return (
     <div className="mt-8 flex justify-center">
       {loading ? null : user ? (
-        <Link
-          href="/workspace"
-          className="rounded-full bg-accent px-6 py-3 text-white font-medium shadow-card transition-all hover:bg-accent-dark hover:shadow-[0_0_40px_-8px_rgba(204,120,92,0.6)]"
-        >
-          My Workspace
-        </Link>
+        workspaceHref ? (
+          <Link
+            href={workspaceHref}
+            className="rounded-full bg-accent px-6 py-3 text-white font-medium shadow-card transition-all hover:bg-accent-dark hover:shadow-[0_0_40px_-8px_rgba(204,120,92,0.6)]"
+          >
+            My Workspace
+          </Link>
+        ) : null
       ) : (
         <Link
           href="/login"

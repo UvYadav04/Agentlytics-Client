@@ -24,6 +24,7 @@ import {
   Table2,
 } from "lucide-react";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
+import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
 import Reveal from "@/components/Reveal";
 import SpotlightCursor from "@/components/cursor/SpotlightCursor";
 import FaqList from "@/components/marketing/FaqList";
@@ -256,9 +257,10 @@ function CTAButton() {
 
 function ConnectDatabaseButton() {
   const { data: user } = useGetMeQuery();
+  const connectHref = useDefaultWorkspaceHref("/get-started", "?connect=database");
   return (
     <Link
-      href={user ? "/workspace?connect=database" : "/get-started"}
+      href={user ? connectHref : "/get-started"}
       className="flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 font-medium text-text shadow-card transition-all hover:border-accent hover:text-accent-dark"
     >
       <Database className="size-4" />

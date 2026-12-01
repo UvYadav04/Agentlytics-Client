@@ -7,6 +7,7 @@ import { BarChart3, ExternalLink, Lock } from "lucide-react";
 import { useGetSharedDashboardDataQuery, useGetSharedDashboardQuery } from "@/lib/api/apiSlice";
 import type { DashboardTheme, SharedDashboard } from "@/lib/types";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
+import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
 import AutoHeightIframe from "@/components/AutoHeightIframe";
 import LiveDashboardView from "@/components/dashboard/LiveDashboardView";
 
@@ -21,6 +22,7 @@ function errorDetail(error: unknown): { status: number | null; message: string |
 }
 
 function Notice({ title, body }: { title: string; body: string }) {
+  const workspaceHref = useDefaultWorkspaceHref("/login");
   return (
     <div className="flex min-h-[calc(100vh-57px)] flex-col items-center justify-center gap-3 px-6 text-center">
       <div className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent-dark">
@@ -28,7 +30,7 @@ function Notice({ title, body }: { title: string; body: string }) {
       </div>
       <h1 className="text-lg font-semibold">{title}</h1>
       <p className="max-w-md text-sm text-muted">{body}</p>
-      <Link href="/workspace" className="mt-2 rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent hover:text-accent-dark">
+      <Link href={workspaceHref} className="mt-2 rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent hover:text-accent-dark">
         Go to my workspace
       </Link>
     </div>

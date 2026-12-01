@@ -37,6 +37,7 @@ import {
   useGetWorkspacesQuery,
   useLogoutMutation,
 } from "@/lib/api/apiSlice";
+import { getDefaultWorkspaceId } from "@/lib/hooks/useDefaultWorkspacePath";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
   const data = (err as { data?: unknown } | undefined)?.data as
@@ -713,6 +714,8 @@ function ProfilePageContent() {
       }
     : null;
 
+  const defaultWorkspaceId = getDefaultWorkspaceId(user, workspaces);
+
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       {/* Top Header / Breadcrumb */}
@@ -723,15 +726,17 @@ function ProfilePageContent() {
             Manage your credentials, security settings, privacy compliance, and resource usage.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/workspace"
-            className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark"
-          >
-            <span>Open Workspace</span>
-            <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
+        {defaultWorkspaceId && (
+          <div className="flex items-center gap-2.5">
+            <Link
+              href={`/workspace/${encodeURIComponent(defaultWorkspaceId)}`}
+              className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark"
+            >
+              <span>Open Workspace</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Main User Identity Banner */}

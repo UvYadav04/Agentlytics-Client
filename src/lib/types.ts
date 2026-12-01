@@ -5,11 +5,13 @@ export type User = {
   picture: string | null;
   email_verified: boolean;
   has_password: boolean;
+  default_workspace_id?: string | null;
 };
 
 export type Workspace = {
   id: string;
   name: string;
+  is_default?: boolean;
   created_at: string;
 };
 

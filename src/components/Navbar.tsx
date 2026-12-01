@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
+import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
 import BrandMark from "@/components/marketing/BrandMark";
 import UsageIndicator from "@/components/UsageIndicator";
 import { SITE_NAME } from "@/lib/site";
@@ -12,6 +13,7 @@ const HIDDEN_ON = ["/login", "/signup", "/forgot-password"];
 export default function Navbar() {
   const pathname = usePathname();
   const { data: user, isLoading, isFetching } = useGetMeQuery();
+  const workspaceHref = useDefaultWorkspaceHref("");
 
   const loading = isLoading || isFetching;
 
@@ -39,9 +41,9 @@ export default function Navbar() {
             About
           </Link>
 
-          {user && (
+          {user && workspaceHref && (
             <Link
-              href="/workspace"
+              href={workspaceHref}
               className="hidden rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-card transition-colors hover:bg-accent-dark sm:inline-block"
             >
               My Workspace

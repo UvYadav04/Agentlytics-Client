@@ -101,6 +101,11 @@ export default function WorkspaceMenu({
                   {initial}
                 </span>
                 <span className="truncate">{w.name}</span>
+                {w.is_default && (
+                  <span className="shrink-0 rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent-dark">
+                    Default
+                  </span>
+                )}
               </div>
               {isSelected && <Check className="size-4 shrink-0 text-accent" />}
             </button>

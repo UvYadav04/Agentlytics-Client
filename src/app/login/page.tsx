@@ -24,8 +24,8 @@ function isUnverifiedError(err: unknown): boolean {
 
 export default function LoginPage() {
   const router = useRouter();
-  const [nextPath] = useState(() => safeNextPath());
-  const redirecting = useRedirectIfAuthed(nextPath);
+  const [nextPath] = useState(() => safeNextPath(""));
+  const redirecting = useRedirectIfAuthed(nextPath || undefined);
   const [login, { isLoading }] = useLoginMutation();
   const [resendVerification, { isLoading: resending, isSuccess: resent }] = useResendVerificationMutation();
 
@@ -41,8 +41,12 @@ export default function LoginPage() {
     setError(null);
     setShowResend(false);
     try {
-      await login({ email, password }).unwrap();
-      router.push(nextPath);
+      const loggedInUser = await login({ email, password }).unwrap();
+      if (nextPath) {
+        router.push(nextPath);
+      } else if (loggedInUser.default_workspace_id) {
+        router.push(`/workspace/${encodeURIComponent(loggedInUser.default_workspace_id)}`);
+      }
     } catch (err) {
       setError(extractErrorMessage(err, "Something went wrong. Try again."));
       setShowResend(isUnverifiedError(err));
