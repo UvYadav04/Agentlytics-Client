@@ -11,17 +11,6 @@ export default function FeedbackPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (loading) return <div className="p-10 text-center text-muted">Loading...</div>;
-
-  if (!user) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-muted">Sign in to send feedback.</p>
-        <GoogleLoginButton />
-      </div>
-    );
-  }
-
   return (
     <main className="mx-auto max-w-xl px-6 py-12">
       <h1 className="text-2xl font-bold mb-2">Feedback</h1>
@@ -29,7 +18,16 @@ export default function FeedbackPage() {
         Something confusing, broken, or missing? Tell us about it.
       </p>
 
-      {sent ? (
+      {loading ? (
+        <div className="rounded-card border border-border bg-card p-6 shadow-card text-sm text-muted">
+          Loading...
+        </div>
+      ) : !user ? (
+        <div className="rounded-card border border-border bg-card p-6 shadow-card flex flex-col items-start gap-4">
+          <p className="text-sm text-muted">Sign in to send feedback.</p>
+          <GoogleLoginButton />
+        </div>
+      ) : sent ? (
         <div className="rounded-card border border-border bg-card p-6 shadow-card text-sm">
           Thanks - your feedback was sent.
         </div>

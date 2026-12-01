@@ -6,11 +6,11 @@ import { useGetMeQuery } from "@/lib/api/apiSlice";
 
 export function useRedirectIfAuthed(redirectTo = "/chat"): boolean {
   const router = useRouter();
-  const { data: user, isLoading, isFetching } = useGetMeQuery();
+  const { data: user } = useGetMeQuery();
 
   useEffect(() => {
     if (user) router.replace(redirectTo);
   }, [user, router, redirectTo]);
 
-  return isLoading || isFetching || !!user;
+  return !!user;
 }

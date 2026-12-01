@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
           <MailCheck className="h-5 w-5 text-accent-dark" />
         </div>
-        <h2 className="mt-4 text-2xl font-bold tracking-tight">Check your email</h2>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">Check your email</h1>
         <p className="mt-2 text-sm text-muted">
           If <strong className="text-text">{email}</strong> is registered, we&apos;ve sent a new
           password to it. You can change it any time from your profile once you&apos;re logged in.
@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout>
-      <h2 className="text-2xl font-bold tracking-tight">Forgot your password?</h2>
+      <h1 className="text-2xl font-bold tracking-tight">Forgot your password?</h1>
       <p className="mt-1.5 text-sm text-muted">
         Enter your email and we&apos;ll send you a new temporary password.
       </p>

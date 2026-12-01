@@ -13,8 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         "/dashboards/",
         "/chart/",
         "/report/",
-        "/verify-email",
-        "/forgot-password",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

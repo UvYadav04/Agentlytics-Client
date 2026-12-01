@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SOLUTIONS } from "@/content/solutions";
 import BrandMark from "./BrandMark";
+import FooterWorkspaceLink from "./FooterWorkspaceLink";
 
 const FILE_TOOLS = ["ai-csv-analyzer", "ai-excel-analyzer", "ai-pdf-analyzer", "ai-text-file-analyzer"];
 const DATABASE_TOOLS = ["postgresql-ai-analyzer", "mongodb-ai-analyzer", "ai-dashboard-generator"];
@@ -55,9 +56,7 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/chat" className="transition-colors hover:text-text">
-                  Workspace
-                </Link>
+                <FooterWorkspaceLink />
               </li>
               <li>
                 <Link href="/feedback" className="transition-colors hover:text-text">

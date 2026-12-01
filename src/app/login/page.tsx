@@ -51,7 +51,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout centered>
-      <h2 className="text-2xl font-bold tracking-tight w-full text-center">Welcome back</h2>
+      <h1 className="text-2xl font-bold tracking-tight w-full text-center">Welcome back</h1>
 
       <div className="mt-6 w-full">
         <GoogleLoginButton

@@ -25,7 +25,7 @@ function VerifyEmailInner() {
     body = (
       <>
         <XCircle className="h-8 w-8 text-rust" />
-        <h2 className="mt-4 text-2xl font-bold tracking-tight">Missing verification link</h2>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">Missing verification link</h1>
         <p className="mt-2 text-sm text-muted">
           This page needs a verification token - open the link from your email again.
         </p>
@@ -35,14 +35,14 @@ function VerifyEmailInner() {
     body = (
       <>
         <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-        <h2 className="mt-4 text-2xl font-bold tracking-tight">Verifying...</h2>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">Verifying...</h1>
       </>
     );
   } else if (error) {
     body = (
       <>
         <XCircle className="h-8 w-8 text-rust" />
-        <h2 className="mt-4 text-2xl font-bold tracking-tight">Couldn&apos;t verify email</h2>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">Couldn&apos;t verify email</h1>
         <p className="mt-2 text-sm text-muted">
           {extractErrorMessage(error, "This link is invalid or has expired.")}
         </p>
@@ -52,9 +52,9 @@ function VerifyEmailInner() {
     body = (
       <>
         <CheckCircle2 className="h-8 w-8 text-accent" />
-        <h2 className="mt-4 text-2xl font-bold tracking-tight">
+        <h1 className="mt-4 text-2xl font-bold tracking-tight">
           {data.message.startsWith("Your email is already") ? "Already verified" : "Email verified"}
-        </h2>
+        </h1>
         <p className="mt-2 text-sm text-muted">{data.message}</p>
       </>
     );
@@ -77,7 +77,13 @@ function VerifyEmailInner() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <AuthLayout>
+          <h1 className="text-2xl font-bold tracking-tight">Verify your email</h1>
+        </AuthLayout>
+      }
+    >
       <VerifyEmailInner />
     </Suspense>
   );

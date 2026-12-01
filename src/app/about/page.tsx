@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import PrimaryCTA from "@/components/marketing/PrimaryCTA";
 import SiteFooter from "@/components/marketing/SiteFooter";
 import {
   ArrowRight,
@@ -372,12 +372,7 @@ export default function AboutPage() {
             investigate something you actually uploaded.
           </p>
           <div className="mt-8">
-            <Link
-              href="/chat"
-              className="rounded-full bg-accent px-6 py-3 text-white font-medium shadow-card transition-all hover:bg-accent-dark hover:shadow-[0_0_40px_-8px_rgba(204,120,92,0.6)]"
-            >
-              Open your workspace
-            </Link>
+            <PrimaryCTA memberLabel="Open your workspace" />
           </div>
         </Reveal>
       </section>
