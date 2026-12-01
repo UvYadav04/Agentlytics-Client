@@ -325,9 +325,9 @@ export default function ChatsDrawer({
   }
 
   async function handleCopyLink(chatId: string) {
-    const url = `${window.location.origin}/chat?workspace=${encodeURIComponent(
+    const url = `${window.location.origin}/workspace/${encodeURIComponent(
       workspaceId
-    )}&chat=${encodeURIComponent(chatId)}`;
+    )}/chat/${encodeURIComponent(chatId)}`;
     try {
       await navigator.clipboard?.writeText(url);
       setCopiedId(chatId);
@@ -337,7 +337,7 @@ export default function ChatsDrawer({
   }
 
   function handleOpenInNewTab(chatId: string) {
-    const url = `/chat?workspace=${encodeURIComponent(workspaceId)}&chat=${encodeURIComponent(
+    const url = `/workspace/${encodeURIComponent(workspaceId)}/chat/${encodeURIComponent(
       chatId
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");

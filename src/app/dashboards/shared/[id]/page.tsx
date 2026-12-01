@@ -28,7 +28,7 @@ function Notice({ title, body }: { title: string; body: string }) {
       </div>
       <h1 className="text-lg font-semibold">{title}</h1>
       <p className="max-w-md text-sm text-muted">{body}</p>
-      <Link href="/chat" className="mt-2 rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent hover:text-accent-dark">
+      <Link href="/workspace" className="mt-2 rounded-full border border-border px-4 py-1.5 text-xs font-medium hover:border-accent hover:text-accent-dark">
         Go to my workspace
       </Link>
     </div>

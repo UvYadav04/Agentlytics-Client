@@ -258,7 +258,7 @@ function ConnectDatabaseButton() {
   const { data: user } = useGetMeQuery();
   return (
     <Link
-      href={user ? "/chat?connect=database" : "/get-started"}
+      href={user ? "/workspace?connect=database" : "/get-started"}
       className="flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 font-medium text-text shadow-card transition-all hover:border-accent hover:text-accent-dark"
     >
       <Database className="size-4" />

@@ -40,7 +40,7 @@ export default function Navbar() {
 
           {user && (
             <Link
-              href="/chat"
+              href="/workspace"
               className="hidden rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-card transition-colors hover:bg-accent-dark sm:inline-block"
             >
               My Workspace

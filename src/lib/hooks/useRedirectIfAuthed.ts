@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
 
-export function useRedirectIfAuthed(redirectTo = "/chat"): boolean {
+export function useRedirectIfAuthed(redirectTo = "/workspace"): boolean {
   const router = useRouter();
   const { data: user } = useGetMeQuery();
 

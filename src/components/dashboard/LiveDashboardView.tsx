@@ -67,7 +67,7 @@ function StatusBanner({
     body = owner ? (
       <>
         {data.message} Reconnect {owner.connectionName ? `"${owner.connectionName}"` : "the database"} from the{" "}
-        <Link href={`/chat?workspace=${owner.workspaceId}`} className="font-semibold underline">
+        <Link href={`/workspace/${owner.workspaceId}`} className="font-semibold underline">
           Databases panel
         </Link>{" "}
         to bring this dashboard back to life.

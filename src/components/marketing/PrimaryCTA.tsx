@@ -9,7 +9,7 @@ const BASE_CLASS =
 export default function PrimaryCTA({
   guestLabel = "Get started free",
   memberLabel = "My Workspace",
-  memberHref = "/chat",
+  memberHref = "/workspace",
   className = "",
 }: {
   guestLabel?: string;

@@ -707,7 +707,7 @@ export default function ProfilePage() {
         </div>
         <div className="flex items-center gap-2.5">
           <Link
-            href="/chat"
+            href="/workspace"
             className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark"
           >
             <span>Open Workspace</span>
