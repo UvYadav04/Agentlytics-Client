@@ -382,7 +382,7 @@ function PrivacyDocsSection() {
               <h4 className="font-semibold text-sm text-text">1. Scope and Customer Ownership</h4>
               <p className="text-muted">
                 You retain complete ownership of all files, queries, generated charts, and reports created within your workspace.
-                Quarry acts solely as a data processor executing deterministic computations on your instructions.
+                TraceRow acts solely as a data processor executing deterministic computations on your instructions.
               </p>
               <h4 className="font-semibold text-sm text-text">2. LLM Processing & Privacy Guarantees</h4>
               <p className="text-muted">
@@ -453,7 +453,7 @@ function PrivacyDocsSection() {
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <div className="flex items-center gap-2">
                 <Shield className="size-5 text-accent" />
-                <h3 className="font-bold text-base text-text">Quarry Privacy Policy & Data Terms</h3>
+                <h3 className="font-bold text-base text-text">TraceRow Privacy Policy & Data Terms</h3>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
@@ -529,7 +529,7 @@ function DataExportSection({ user, workspaces }: { user: { id: string; name: str
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `quarry-account-export-${user.id.slice(0, 8)}.json`;
+    a.download = `tracerow-account-export-${user.id.slice(0, 8)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

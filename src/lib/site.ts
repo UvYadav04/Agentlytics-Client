@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://agentlytics.duckdns.org").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://trytracerow.in").replace(/\/$/, "");
 
-export const SITE_NAME = "Quarry";
+export const SITE_NAME = "TraceRow";
 
 export const SITE_TAGLINE = "Autonomous AI Data Analyst for Documents, Tables & Databases";
 
 export const SITE_TITLE = `${SITE_NAME} - ${SITE_TAGLINE}`;
 
 export const SITE_DESCRIPTION =
-  "Quarry is an AI data analyst that explores CSV, Excel, PDF, PostgreSQL, and MongoDB data in plain English, generating instant charts, reports, and insights."
+  "TraceRow is an AI data analyst that explores CSV, Excel, PDF, PostgreSQL, and MongoDB data in plain English, generating instant charts, reports, and insights."
 export const SITE_KEYWORDS = [
-  "Quarry AI",
+  "TraceRow AI",
   "AI data analyst",
   "autonomous data analysis agent",
   "AI data analysis tool",

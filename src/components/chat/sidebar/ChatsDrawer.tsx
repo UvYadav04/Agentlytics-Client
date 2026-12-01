@@ -32,7 +32,7 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 }
 
 function pinnedStorageKey(workspaceId: string): string {
-  return `quarry:pinnedChats:${workspaceId}`;
+  return `tracerow:pinnedChats:${workspaceId}`;
 }
 
 function readPinnedIds(workspaceId: string): string[] {

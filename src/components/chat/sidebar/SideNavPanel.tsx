@@ -93,7 +93,7 @@ export default function SideNavPanel({
         {/* Brand Logo */}
         <Link
           href="/"
-          title="Quarry Data Analyzer"
+          title="TraceRow Data Analyzer"
           className="flex h-9 w-9 items-center justify-center rounded-xl transition-transform hover:scale-105"
         >
           <BrandMark className="h-7 w-7" />
