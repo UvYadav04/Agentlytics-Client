@@ -8,9 +8,11 @@ export const metadata: Metadata = privatePageMetadata("Workspace");
 
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<WorkspaceShellSkeleton />}>
-      <WorkspaceShell />
+    <>
+      <Suspense fallback={<WorkspaceShellSkeleton />}>
+        <WorkspaceShell />
+      </Suspense>
       {children}
-    </Suspense>
+    </>
   );
 }

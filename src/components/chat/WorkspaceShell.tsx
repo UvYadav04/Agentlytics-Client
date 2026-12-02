@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   api,
   useCancelInvestigationMutation,
@@ -37,18 +37,34 @@ function extractErrorMessage(err: unknown, fallback: string): string {
   return typeof data?.detail === "string" ? data.detail : fallback;
 }
 
+function parseWorkspaceRoute(pathname: string): { workspaceId: string | null; chatId: string | null } {
+  const match = /^\/workspace\/([^/]+)(?:\/chat\/([^/]+))?/.exec(pathname);
+  if (!match) return { workspaceId: null, chatId: null };
+  return {
+    workspaceId: decodeURIComponent(match[1]),
+    chatId: match[2] ? decodeURIComponent(match[2]) : null,
+  };
+}
+
+function pushWorkspaceUrl(url: string, replace = false) {
+  if (typeof window === "undefined") return;
+  if (replace) {
+    window.history.replaceState(null, "", url);
+  } else {
+    window.history.pushState(null, "", url);
+  }
+}
+
 const EMPTY_WORKSPACES: Workspace[] = [];
 const EMPTY_CHATS: Chat[] = [];
 const EMPTY_DATABASES: DatabaseConnection[] = [];
 const EMPTY_MESSAGES: ChatMessage[] = [];
 
 export default function WorkspaceShell() {
-  const router = useRouter();
-  const params = useParams<{ workspaceId?: string; chatId?: string }>();
+  const pathname = usePathname() || "";
   const searchParams = useSearchParams();
 
-  const workspaceId = typeof params.workspaceId === "string" ? params.workspaceId : null;
-  const chatId = typeof params.chatId === "string" ? params.chatId : null;
+  const { workspaceId, chatId } = parseWorkspaceRoute(pathname);
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -99,17 +115,17 @@ export default function WorkspaceShell() {
     if (workspaceId && workspaces.some((w) => w.id === workspaceId)) return;
     const defaultId = getDefaultWorkspaceId(user, workspaces);
     if (defaultId) {
-      router.replace(`/workspace/${encodeURIComponent(defaultId)}`, { scroll: false });
+      pushWorkspaceUrl(`/workspace/${encodeURIComponent(defaultId)}`, true);
     }
-  }, [workspaceId, user, workspaces, workspacesLoading, router]);
+  }, [workspaceId, user, workspaces, workspacesLoading]);
 
   // Open connect modal if navigated with ?connect=database while already inside a workspace.
   useEffect(() => {
     if (searchParams.get("connect") === "database" && workspaceId) {
       setConnectDatabase((prev) => prev ?? { reconnectTarget: null });
-      router.replace(`/workspace/${workspaceId}`, { scroll: false });
+      pushWorkspaceUrl(`/workspace/${encodeURIComponent(workspaceId)}`, true);
     }
-  }, [searchParams, workspaceId, router]);
+  }, [searchParams, workspaceId]);
 
   function clearRetry() {
     retryingMessageRef.current = null;
@@ -173,16 +189,16 @@ export default function WorkspaceShell() {
     setPendingQuestion(null);
     setRequestStartedAt(null);
     setSending(false);
-    router.push(`/workspace/${id}`);
+    pushWorkspaceUrl(`/workspace/${encodeURIComponent(id)}`);
   }
 
   function selectChat(id: string | null) {
     if (!workspaceId) return;
     if (id === chatId) return;
     if (id) {
-      router.push(`/workspace/${workspaceId}/chat/${id}`);
+      pushWorkspaceUrl(`/workspace/${encodeURIComponent(workspaceId)}/chat/${encodeURIComponent(id)}`);
     } else {
-      router.push(`/workspace/${workspaceId}`);
+      pushWorkspaceUrl(`/workspace/${encodeURIComponent(workspaceId)}`);
     }
   }
 
@@ -315,7 +331,7 @@ export default function WorkspaceShell() {
           created_at: new Date().toISOString(),
         },
       ]);
-      router.push(`/workspace/${workspaceId}/chat/${chat.id}`);
+      pushWorkspaceUrl(`/workspace/${encodeURIComponent(workspaceId)}/chat/${encodeURIComponent(chat.id)}`);
       const res = await sendMessage({ chatId: chat.id, content }).unwrap();
       const messageId = res.message_id ?? tempId;
       setCurrentMessages((prev) =>
