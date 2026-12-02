@@ -109,7 +109,7 @@ export default function AuthLayout({
 }) {
   if (centered) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6 py-12">
+      <main className="flex min-h-[calc(100vh-57px)] items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
           <Link href="/" className="mb-8 flex items-center justify-center gap-2">
             <span className="inline-block h-6 w-6 rounded-md bg-accent" />
@@ -124,7 +124,7 @@ export default function AuthLayout({
   }
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
+    <main className="grid min-h-[calc(100vh-57px)] lg:grid-cols-2">
       <div className="relative hidden flex-col items-center justify-center gap-14 overflow-hidden border-r border-border bg-card/60 px-12 py-16 lg:flex">
         <div className="glow-blob animate-float-a -top-24 -left-24 h-80 w-80 bg-accent opacity-25" />
         <div className="glow-blob animate-float-b bottom-0 right-0 h-72 w-72 bg-plum opacity-20" />

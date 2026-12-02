@@ -6,7 +6,6 @@ import {
   Database,
   FileText,
   Files,
-  Home,
   LayoutDashboard,
   LineChart,
   MessageSquare,
@@ -19,19 +18,17 @@ import Skeleton from "@/components/ui/Skeleton";
 interface NavItem {
   id: SidebarTab;
   label: string;
-  icon: typeof Home;
+  icon: typeof Database;
   count?: number;
 }
 
 export default function SideNavPanel({
   activeTab,
-  chatId,
   counts,
   onSelectTab,
 }: {
   activeTab: SidebarTab;
   drawerOpen: boolean;
-  chatId?: string | null;
   counts: SidebarCounts;
   onToggleDrawer: () => void;
   onSelectTab: (tab: SidebarTab) => void;
@@ -41,7 +38,6 @@ export default function SideNavPanel({
 
   const navItems: NavItem[] = useMemo(
     () => [
-      { id: "home", label: "Home", icon: Home },
       {
         id: "chats",
         label: "Chats",
@@ -90,10 +86,7 @@ export default function SideNavPanel({
         <nav className="flex w-full flex-col gap-1 items-center">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive =
-              item.id === "home"
-                ? !chatId
-                : activeTab === item.id;
+            const isActive = activeTab === item.id;
 
             return (
               <div key={item.id} className="group relative flex w-full justify-center">

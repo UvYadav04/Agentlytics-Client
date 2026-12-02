@@ -89,24 +89,15 @@ export default function ChatSidebar({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onNewChat]);
 
-  function handleSelectTab(tab: SidebarTab) {
-    if (tab === "home") {
-      onSelectChat(null);
-      return;
-    }
-    onTabChange(tab);
-  }
-
   return (
     <div className="relative flex h-full shrink-0">
       {/* 1. Primary Navigation Sidepanel (Compressed / Icons Only) */}
       <SideNavPanel
         activeTab={activeTab}
         drawerOpen={true}
-        chatId={chatId}
         counts={counts}
         onToggleDrawer={() => {}}
-        onSelectTab={handleSelectTab}
+        onSelectTab={onTabChange}
       />
 
       {createWorkspaceOpen && (

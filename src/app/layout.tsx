@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ReduxProvider from "@/components/providers/ReduxProvider";
 import Navbar from "@/components/Navbar";
+import AppFooter from "@/components/AppFooter";
 import CanvasCursor from "@/components/cursor/CanvasCursor";
 import JsonLd from "@/components/marketing/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/structuredData";
@@ -76,12 +77,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen bg-bg text-text font-sans antialiased">
+      <body className="flex min-h-screen flex-col bg-bg text-text font-sans antialiased">
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <ReduxProvider>
           <CanvasCursor />
           <Navbar />
-          {children}
+          <div className="flex-1">{children}</div>
+          <AppFooter />
         </ReduxProvider>
       </body>
     </html>

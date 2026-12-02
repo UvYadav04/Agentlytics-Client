@@ -40,7 +40,7 @@ export default function WorkspaceShellSkeleton() {
       {/* Left icon rail */}
       <aside className="flex h-full w-16 shrink-0 flex-col items-center justify-between border-r border-border bg-card px-2 py-3">
         <div className="flex w-full flex-col items-center gap-1">
-          {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
             <Skeleton key={idx} className="block h-11 w-full rounded-xl" />
           ))}
         </div>

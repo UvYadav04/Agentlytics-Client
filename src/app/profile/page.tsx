@@ -6,29 +6,19 @@ import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
-  BarChart3,
   Check,
-  ChevronRight,
   Coins,
-  Copy,
-  Database,
-  Download,
-  ExternalLink,
   Eye,
   EyeOff,
   FileText,
-  Info,
   KeyRound,
   Lock,
   LogOut,
   MessageSquare,
   Plus,
-  Shield,
   ShieldCheck,
   Sparkles,
-  Trash2,
   User as UserIcon,
-  X,
 } from "lucide-react";
 import {
   useChangePasswordMutation,
@@ -49,7 +39,7 @@ function extractErrorMessage(err: unknown, fallback: string): string {
   return fallback;
 }
 
-type ProfileTab = "overview" | "security" | "privacy" | "usage" | "data";
+type ProfileTab = "overview" | "security" | "usage";
 
 const METRICS = [
   { key: "credits", label: "Credits Remaining", bar: "bg-accent", text: "text-accent-dark", icon: Sparkles },
@@ -299,355 +289,9 @@ function ChangePasswordSection({ hasPassword }: { hasPassword: boolean }) {
   );
 }
 
-function PrivacyDocsSection() {
-  const [activeDoc, setActiveDoc] = useState<"privacy" | "security" | "retention" | "compliance">("privacy");
-  const [modalOpen, setModalOpen] = useState(false);
-
-  return (
-    <div className="space-y-6">
-      {/* Privacy & Trust Highlights */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-card border border-border bg-card p-5 shadow-card">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal/15 text-teal mb-3">
-            <ShieldCheck className="size-5" />
-          </div>
-          <h4 className="font-semibold text-sm text-text">Zero Model Training</h4>
-          <p className="mt-1 text-xs text-muted leading-relaxed">
-            Your uploaded spreadsheets, documents, and query results are never retained or used to train public or proprietary AI models.
-          </p>
-        </div>
-
-        <div className="rounded-card border border-border bg-card p-5 shadow-card">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent-dark mb-3">
-            <Lock className="size-5" />
-          </div>
-          <h4 className="font-semibold text-sm text-text">Encrypted Credentials</h4>
-          <p className="mt-1 text-xs text-muted leading-relaxed">
-            All database connection URIs are encrypted at rest using AES-256-GCM. Credentials are never sent to the browser or written to logs.
-          </p>
-        </div>
-
-        <div className="rounded-card border border-border bg-card p-5 shadow-card">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/20 text-gold mb-3">
-            <Database className="size-5" />
-          </div>
-          <h4 className="font-semibold text-sm text-text">Read-Only Guardrails</h4>
-          <p className="mt-1 text-xs text-muted leading-relaxed">
-            Database access is strictly read-only. Destructive SQL (DROP, DELETE, ALTER, TRUNCATE) is parsed and blocked before execution.
-          </p>
-        </div>
-      </div>
-
-      {/* Interactive Documentation Navigator */}
-      <div className="rounded-card border border-border bg-card p-6 shadow-card">
-        <div className="flex items-center justify-between border-b border-border/70 pb-4">
-          <div>
-            <h3 className="text-base font-semibold text-text">Privacy & Security Documentation</h3>
-            <p className="text-xs text-muted">
-              Official governance specifications, compliance frameworks, and data handling protocols.
-            </p>
-          </div>
-          <button
-            onClick={() => setModalOpen(true)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-accent-dark hover:underline"
-          >
-            <span>Full Legal Document</span>
-            <ExternalLink className="size-3.5" />
-          </button>
-        </div>
-
-        {/* Documentation Tabs */}
-        <div className="mt-5 flex gap-2 border-b border-border/50 pb-2">
-          {(
-            [
-              { id: "privacy", label: "Data Privacy Policy" },
-              { id: "security", label: "Security Architecture" },
-              { id: "retention", label: "Retention & Compute" },
-              { id: "compliance", label: "GDPR & Compliance" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveDoc(tab.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                activeDoc === tab.id
-                  ? "bg-accent-soft text-accent-dark font-semibold"
-                  : "text-muted hover:text-text hover:bg-bg"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab Contents */}
-        <div className="mt-4 text-xs text-text leading-relaxed">
-          {activeDoc === "privacy" && (
-            <div className="space-y-3">
-              <h4 className="font-semibold text-sm text-text">1. Scope and Customer Ownership</h4>
-              <p className="text-muted">
-                You retain complete ownership of all files, queries, generated charts, and reports created within your workspace.
-                TraceRow acts solely as a data processor executing deterministic computations on your instructions.
-              </p>
-              <h4 className="font-semibold text-sm text-text">2. LLM Processing & Privacy Guarantees</h4>
-              <p className="text-muted">
-                Questions are dispatched to enterprise AI infrastructure subject to commercial zero-data-retention SLAs.
-                Inputs and query extracts are processed strictly in transient memory to generate code, analyze tables, or render visualizations, and are immediately purged.
-              </p>
-              <h4 className="font-semibold text-sm text-text">3. Third-Party Disclosures</h4>
-              <p className="text-muted">
-                We do not sell, rent, monetize, or broker customer data to third-party ad networks, data brokers, or external entities under any circumstances.
-              </p>
-            </div>
-          )}
-
-          {activeDoc === "security" && (
-            <div className="space-y-3">
-              <h4 className="font-semibold text-sm text-text">1. Deterministic Sandbox Execution</h4>
-              <p className="text-muted">
-                Computations over CSVs, Excel workbooks, and PDF tables are executed inside ephemeral, sandboxed worker processes with restricted network access and isolated CPU/memory quotas.
-              </p>
-              <h4 className="font-semibold text-sm text-text">2. Database Authentication & Secret Isolation</h4>
-              <p className="text-muted">
-                PostgreSQL and MongoDB credentials require read-only permission roles. Secret tokens and connection strings are stored using authenticated AES-256-GCM encryption keys managed in encrypted volume stores.
-              </p>
-              <h4 className="font-semibold text-sm text-text">3. Transport Layer Security</h4>
-              <p className="text-muted">
-                All communications between your browser, our API gateways, and external database servers enforce modern TLS 1.3 protocol encryption.
-              </p>
-            </div>
-          )}
-
-          {activeDoc === "retention" && (
-            <div className="space-y-3">
-              <h4 className="font-semibold text-sm text-text">1. Ephemeral Query Results</h4>
-              <p className="text-muted">
-                Database dashboards and charts re-run saved read-only queries against your live database upon load. We do not store raw database tables on our servers.
-              </p>
-              <h4 className="font-semibold text-sm text-text">2. File Lifecycle</h4>
-              <p className="text-muted">
-                Uploaded files remain within your designated workspace until explicitly removed. Deleting a file or deleting a workspace instantly triggers physical deletion from storage buckets.
-              </p>
-              <h4 className="font-semibold text-sm text-text">3. Automatic Cache Expiration</h4>
-              <p className="text-muted">
-                Temporary analysis caches and preview extracts expire and are automatically cleared within 30 days of inactivity.
-              </p>
-            </div>
-          )}
-
-          {activeDoc === "compliance" && (
-            <div className="space-y-3">
-              <h4 className="font-semibold text-sm text-text">1. GDPR Data Subject Rights</h4>
-              <p className="text-muted">
-                In compliance with the General Data Protection Regulation (GDPR), users have full rights to:
-                Access personal data (Art. 15), Data Portability via JSON export (Art. 20), and Complete Erasure & Right to Be Forgotten (Art. 17).
-              </p>
-              <h4 className="font-semibold text-sm text-text">2. SOC 2 Type II Alignment</h4>
-              <p className="text-muted">
-                Our infrastructure and operational security controls are aligned with the AICPA SOC 2 Type II Trust Services Criteria for Security, Availability, and Confidentiality.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Modal for full legal terms */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="flex h-[85vh] w-full max-w-2xl flex-col rounded-card border border-border bg-card shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-6 py-4">
-              <div className="flex items-center gap-2">
-                <Shield className="size-5 text-accent" />
-                <h3 className="font-bold text-base text-text">TraceRow Privacy Policy & Data Terms</h3>
-              </div>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-muted hover:bg-bg hover:text-text"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-6 space-y-4 text-xs text-text leading-relaxed">
-              <p className="text-muted">
-                Last Updated: November 2026 &middot; Version 2.4 (Production Release)
-              </p>
-              <h4 className="text-sm font-bold text-text">1. Information We Collect</h4>
-              <p className="text-muted">
-                When you create an account, we collect your name, email address, authentication identifiers, and workspace metadata. When you connect a database, we collect hostnames, database names, and encrypted credentials solely for executing read queries authorized by you.
-              </p>
-              <h4 className="text-sm font-bold text-text">2. How We Use Information</h4>
-              <p className="text-muted">
-                We use collected information strictly to authenticate your sessions, maintain your workspaces, process deterministic calculations over your data, and provide cited AI investigations. We never train generative AI models on customer documents or database entries.
-              </p>
-              <h4 className="text-sm font-bold text-text">3. Data Security & Storage</h4>
-              <p className="text-muted">
-                Data is encrypted in transit using TLS 1.3 and at rest using AES-256. Database connection strings are stored encrypted and decrypted only inside isolated worker environments with ephemeral lifecycles.
-              </p>
-              <h4 className="text-sm font-bold text-text">4. Data Deletion & Portability</h4>
-              <p className="text-muted">
-                You may request a copy of your stored workspace data or permanently delete your account at any time from your Account & Profile dashboard. Deletion requests are processed immediately and propagate across all backup mirrors within 14 business days.
-              </p>
-            </div>
-
-            <div className="border-t border-border px-6 py-3 flex justify-end">
-              <button
-                onClick={() => setModalOpen(false)}
-                className="rounded-full bg-accent px-5 py-2 text-xs font-semibold text-white hover:bg-accent-dark"
-              >
-                Close Document
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DataExportSection({ user, workspaces }: { user: { id: string; name: string; email: string }; workspaces: { id: string; name: string }[] }) {
-  const [downloading, setDownloading] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [confirmText, setConfirmText] = useState("");
-
-  function handleExportData() {
-    setDownloading(true);
-    const exportData = {
-      export_version: "1.0",
-      generated_at: new Date().toISOString(),
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-      },
-      workspaces: workspaces.map((w) => ({
-        id: w.id,
-        name: w.name,
-      })),
-      governance: {
-        data_protection_standard: "AES-256-GCM",
-        gdpr_export_format: "application/json",
-      },
-    };
-
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `tracerow-account-export-${user.id.slice(0, 8)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    setDownloading(false);
-  }
-
-  return (
-    <div className="space-y-6">
-      {/* Data Export Card */}
-      <div className="rounded-card border border-border bg-card p-6 shadow-card">
-        <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal/15 text-teal">
-            <Download className="h-4 w-4" />
-          </span>
-          <div>
-            <h3 className="text-base font-semibold text-text">Export Account & Workspace Metadata</h3>
-            <p className="text-xs text-muted">
-              Download a machine-readable JSON archive of your account profile, workspace configurations, and usage logs.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between">
-          <div className="text-xs text-muted">
-            Format: <span className="font-mono text-text">JSON</span> &middot; Encrypted in transit &middot; GDPR Art. 20 Compliant
-          </div>
-          <button
-            onClick={handleExportData}
-            disabled={downloading}
-            className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-text shadow-sm transition-all hover:border-accent hover:text-accent-dark disabled:opacity-50"
-          >
-            <Download className="size-3.5" />
-            {downloading ? "Preparing..." : "Download Export (.json)"}
-          </button>
-        </div>
-      </div>
-
-      {/* Danger Zone */}
-      <div className="rounded-card border border-rust/40 bg-card p-6 shadow-card">
-        <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rust/15 text-rust">
-            <Trash2 className="h-4 w-4" />
-          </span>
-          <div>
-            <h3 className="text-base font-semibold text-rust">Danger Zone</h3>
-            <p className="text-xs text-muted">
-              Irreversible account actions and complete data erasure protocols.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between">
-          <div>
-            <h4 className="text-sm font-semibold text-text">Delete Account & Wipe Data</h4>
-            <p className="text-xs text-muted mt-0.5">
-              Permanently delete your account, workspaces, files, and investigations in accordance with GDPR Right to Erasure.
-            </p>
-          </div>
-          <button
-            onClick={() => setShowDeleteConfirm(true)}
-            className="rounded-full border border-rust/50 px-4 py-2 text-xs font-semibold text-rust transition-colors hover:bg-rust hover:text-white"
-          >
-            Delete Account...
-          </button>
-        </div>
-
-        {showDeleteConfirm && (
-          <div className="mt-4 rounded-xl border border-rust/30 bg-rust/5 p-4 text-xs space-y-3">
-            <p className="font-semibold text-rust">
-              Warning: This action cannot be undone. All workspace records, uploaded datasets, and saved charts will be permanently destroyed.
-            </p>
-            <p className="text-muted">
-              To proceed, please type <span className="font-mono font-bold text-text">{user.email}</span> below:
-            </p>
-            <input
-              type="text"
-              value={confirmText}
-              onChange={(e) => setConfirmText(e.target.value)}
-              placeholder="Confirm your email"
-              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-text outline-none focus:border-rust"
-            />
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={() => {
-                  setShowDeleteConfirm(false);
-                  setConfirmText("");
-                }}
-                className="rounded-full border border-border px-3.5 py-1.5 text-xs text-muted hover:text-text"
-              >
-                Cancel
-              </button>
-              <button
-                disabled={confirmText !== user.email}
-                onClick={() => {
-                  alert("Account deletion request logged. For security verification, please contact admin or check your email.");
-                  setShowDeleteConfirm(false);
-                }}
-                className="rounded-full bg-rust px-4 py-1.5 text-xs font-semibold text-white hover:bg-rust/90 disabled:opacity-40"
-              >
-                Confirm Permanent Deletion
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function _resolveTab(raw: string | null): ProfileTab {
   if (raw === "credits" || raw === "usage") return "usage";
-  if (raw === "overview" || raw === "security" || raw === "privacy" || raw === "data") return raw;
+  if (raw === "overview" || raw === "security") return raw;
   return "overview";
 }
 
@@ -669,7 +313,6 @@ function ProfilePageSkeleton() {
             <div className="space-y-2">
               <Skeleton className="block h-5 w-44" />
               <Skeleton className="block h-3.5 w-52" />
-              <Skeleton className="block h-3.5 w-32" />
             </div>
           </div>
           <Skeleton className="h-8 w-24 rounded-full" />
@@ -677,26 +320,17 @@ function ProfilePageSkeleton() {
       </div>
 
       <div className="mb-6 flex gap-3 border-b border-border/80 pb-3">
-        {[0, 1, 2, 3, 4].map((idx) => (
+        {[0, 1, 2].map((idx) => (
           <Skeleton key={idx} className="h-6 w-28" />
         ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-card border border-border bg-card p-5 shadow-card space-y-3">
-          <Skeleton className="block h-5 w-40" />
-          <Skeleton className="block h-4 w-full" />
-          <Skeleton className="block h-4 w-full" />
-          <Skeleton className="block h-4 w-5/6" />
-          <Skeleton className="block h-4 w-3/4" />
-        </div>
-        <div className="rounded-card border border-border bg-card p-5 shadow-card space-y-3">
-          <Skeleton className="block h-5 w-44" />
-          <Skeleton className="block h-4 w-full" />
-          <Skeleton className="block h-4 w-full" />
-          <Skeleton className="block h-4 w-5/6" />
-          <Skeleton className="block h-4 w-3/4" />
-        </div>
+      <div className="rounded-card border border-border bg-card p-5 shadow-card space-y-3">
+        <Skeleton className="block h-5 w-40" />
+        <Skeleton className="block h-4 w-full" />
+        <Skeleton className="block h-4 w-full" />
+        <Skeleton className="block h-4 w-5/6" />
+        <Skeleton className="block h-4 w-3/4" />
       </div>
     </main>
   );
@@ -726,20 +360,12 @@ function ProfilePageContent() {
   const [logout] = useLogoutMutation();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>(() => _resolveTab(tabParam));
-  const [copiedId, setCopiedId] = useState(false);
 
   useEffect(() => {
     if (tabParam) {
       setActiveTab(_resolveTab(tabParam));
     }
   }, [tabParam]);
-
-  function copyUserId() {
-    if (!user) return;
-    navigator.clipboard.writeText(user.id);
-    setCopiedId(true);
-    setTimeout(() => setCopiedId(false), 2000);
-  }
 
   if (loading) {
     return <ProfilePageSkeleton />;
@@ -767,8 +393,6 @@ function ProfilePageContent() {
         creditsGranted: usage.credits_granted_usd ?? 5,
         creditsUsed: usage.credits_used_usd ?? 0,
         creditsRemaining: usage.credits_remaining_usd ?? 0,
-        billedLlm: usage.billed_llm_cost_usd ?? 0,
-        deliverableCost: usage.deliverable_cost_usd ?? 0,
         totalTokens: usage.total_tokens ?? 0,
         deliverablesCount:
           (usage.reports_created ?? 0) + (usage.csvs_created ?? 0) + (usage.dashboards_created ?? 0),
@@ -784,7 +408,7 @@ function ProfilePageContent() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-text">Account & Profile</h1>
           <p className="text-xs text-muted mt-0.5">
-            Manage your credentials, security settings, privacy compliance, and resource usage.
+            Manage your account details, security settings, and credit usage.
           </p>
         </div>
         {defaultWorkspaceId ? (
@@ -835,19 +459,6 @@ function ProfilePageContent() {
                   </span>
                 )}
               </div>
-              <div className="mt-2 flex items-center gap-2 text-[11px] text-muted">
-                <span>User ID:</span>
-                <code className="rounded bg-bg px-1.5 py-0.5 font-mono text-[10px] text-text">
-                  {user.id.slice(0, 12)}...
-                </code>
-                <button
-                  onClick={copyUserId}
-                  title="Copy full User ID"
-                  className="inline-flex items-center text-muted hover:text-accent-dark"
-                >
-                  {copiedId ? <Check className="size-3 text-teal" /> : <Copy className="size-3" />}
-                </button>
-              </div>
             </div>
           </div>
 
@@ -869,9 +480,7 @@ function ProfilePageContent() {
           [
             { id: "overview", label: "Overview", icon: UserIcon },
             { id: "security", label: "Security & Password", icon: Lock },
-            { id: "privacy", label: "Privacy Docs & Compliance", icon: Shield },
             { id: "usage", label: "Credits & Usage", icon: Coins },
-            { id: "data", label: "Data & Controls", icon: Download },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -895,91 +504,31 @@ function ProfilePageContent() {
 
       {/* Tab Panels */}
       {activeTab === "overview" && (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {/* Account Details */}
-            <div className="rounded-card border border-border bg-card p-5 shadow-card">
-              <h3 className="text-sm font-semibold text-text mb-3 flex items-center gap-2">
-                <UserIcon className="size-4 text-accent" />
-                Account Information
-              </h3>
-              <dl className="space-y-2.5 text-xs">
-                <div className="flex justify-between py-1 border-b border-border/50">
-                  <dt className="text-muted">Full Name</dt>
-                  <dd className="font-semibold text-text">{user.name}</dd>
-                </div>
-                <div className="flex justify-between py-1 border-b border-border/50">
-                  <dt className="text-muted">Primary Email</dt>
-                  <dd className="font-semibold text-text">{user.email}</dd>
-                </div>
-                <div className="flex justify-between py-1 border-b border-border/50">
-                  <dt className="text-muted">Auth Provider</dt>
-                  <dd className="font-semibold text-text">
-                    {user.has_password ? "Email & Password + OAuth" : "Google Single Sign-On"}
-                  </dd>
-                </div>
-                <div className="flex justify-between py-1">
-                  <dt className="text-muted">Subscription Plan</dt>
-                  <dd className="font-semibold text-accent-dark">Developer Free Tier (Production)</dd>
-                </div>
-              </dl>
+        <div className="rounded-card border border-border bg-card p-5 shadow-card">
+          <h3 className="text-sm font-semibold text-text mb-3 flex items-center gap-2">
+            <UserIcon className="size-4 text-accent" />
+            Account Information
+          </h3>
+          <dl className="space-y-2.5 text-xs">
+            <div className="flex justify-between py-1 border-b border-border/50">
+              <dt className="text-muted">Full Name</dt>
+              <dd className="font-semibold text-text">{user.name}</dd>
             </div>
-
-            {/* Workspace Information */}
-            <div className="rounded-card border border-border bg-card p-5 shadow-card">
-              <h3 className="text-sm font-semibold text-text mb-3 flex items-center gap-2">
-                <Database className="size-4 text-teal" />
-                Workspace Organization
-              </h3>
-              <dl className="space-y-2.5 text-xs">
-                <div className="flex justify-between py-1 border-b border-border/50">
-                  <dt className="text-muted">Active Workspaces</dt>
-                  <dd className="font-semibold text-text">
-                    {workspacesLoading || (workspacesFetching && workspaces.length === 0) ? (
-                      <Skeleton className="h-4 w-20" />
-                    ) : (
-                      `${workspaces.length} configured`
-                    )}
-                  </dd>
-                </div>
-                <div className="flex justify-between py-1 border-b border-border/50">
-                  <dt className="text-muted">User Role</dt>
-                  <dd className="font-semibold text-text">Workspace Owner / Analyst</dd>
-                </div>
-                <div className="flex justify-between py-1 border-b border-border/50">
-                  <dt className="text-muted">Database Engine</dt>
-                  <dd className="font-semibold text-text">PostgreSQL & MongoDB</dd>
-                </div>
-                <div className="flex justify-between py-1">
-                  <dt className="text-muted">Execution Mode</dt>
-                  <dd className="font-semibold text-teal">Grounded Deterministic Engine</dd>
-                </div>
-              </dl>
+            <div className="flex justify-between py-1 border-b border-border/50">
+              <dt className="text-muted">Primary Email</dt>
+              <dd className="font-semibold text-text">{user.email}</dd>
             </div>
-          </div>
-
-          {/* Security & Architecture Highlights */}
-          <div className="rounded-card border border-border bg-card p-5 shadow-card">
-            <h3 className="text-sm font-semibold text-text mb-3">Enterprise Trust & Architecture Standards</h3>
-            <div className="grid gap-3 sm:grid-cols-4 text-xs">
-              <div className="rounded-xl border border-border/80 bg-bg/50 p-3">
-                <span className="font-semibold text-text block">Strict Data Isolation</span>
-                <span className="text-[11px] text-muted mt-1 block">Workspaces and tables are partitioned with isolated keys.</span>
-              </div>
-              <div className="rounded-xl border border-border/80 bg-bg/50 p-3">
-                <span className="font-semibold text-text block">AES-256 Storage</span>
-                <span className="text-[11px] text-muted mt-1 block">Credentials and stored configuration files encrypted at rest.</span>
-              </div>
-              <div className="rounded-xl border border-border/80 bg-bg/50 p-3">
-                <span className="font-semibold text-text block">Read-Only Guard</span>
-                <span className="text-[11px] text-muted mt-1 block">SQL validator rejects destructive statements prior to dispatch.</span>
-              </div>
-              <div className="rounded-xl border border-border/80 bg-bg/50 p-3">
-                <span className="font-semibold text-text block">GDPR Ready</span>
-                <span className="text-[11px] text-muted mt-1 block">Full data portability export and permanent deletion compliant.</span>
-              </div>
+            <div className="flex justify-between py-1 border-b border-border/50">
+              <dt className="text-muted">Auth Provider</dt>
+              <dd className="font-semibold text-text">
+                {user.has_password ? "Email & Password + OAuth" : "Google Single Sign-On"}
+              </dd>
             </div>
-          </div>
+            <div className="flex justify-between py-1">
+              <dt className="text-muted">Subscription Plan</dt>
+              <dd className="font-semibold text-accent-dark">Developer Free Tier (Production)</dd>
+            </div>
+          </dl>
         </div>
       )}
 
@@ -1023,8 +572,6 @@ function ProfilePageContent() {
         </div>
       )}
 
-      {activeTab === "privacy" && <PrivacyDocsSection />}
-
       {activeTab === "usage" && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1067,7 +614,6 @@ function ProfilePageContent() {
                       {m.key === "credits" && (
                         <Skeleton className="block h-1.5 w-full rounded-full" />
                       )}
-                      <Skeleton className="block h-3 w-44 rounded" />
                     </div>
                   ) : m.key === "credits" ? (
                     <>
@@ -1092,10 +638,6 @@ function ProfilePageContent() {
                           color={m.bar}
                         />
                       </div>
-                      <span className="mt-1.5 block text-[10px] text-muted">
-                        ${usageStats.creditsUsed.toFixed(4)} used (${usageStats.billedLlm.toFixed(4)} LLM · $
-                        {usageStats.deliverableCost.toFixed(2)} deliverables)
-                      </span>
                     </>
                   ) : m.key === "tokens" ? (
                     <>
@@ -1106,9 +648,6 @@ function ProfilePageContent() {
                         {usageStats.totalTokens.toLocaleString()}
                         <span className="text-sm font-normal text-muted"> tokens</span>
                       </div>
-                      <span className="mt-3 block text-[10px] text-muted">
-                        {usage.messages_sent} messages · {usage.credit_markup_multiplier}x LLM credit rate
-                      </span>
                     </>
                   ) : (
                     <>
@@ -1119,11 +658,6 @@ function ProfilePageContent() {
                         {usageStats.deliverablesCount}
                         <span className="text-sm font-normal text-muted"> created</span>
                       </div>
-                      <span className="mt-3 block text-[10px] text-muted">
-                        {usage.reports_created} reports (${usage.report_cost_usd.toFixed(2)}) · {usage.csvs_created} CSVs ($
-                        {usage.csv_cost_usd.toFixed(2)}) · {usage.dashboards_created} dashboards ($
-                        {usage.dashboard_cost_usd.toFixed(2)}, free refresh)
-                      </span>
                     </>
                   )}
                 </div>
@@ -1147,10 +681,6 @@ function ProfilePageContent() {
             </Link>
           </div>
         </div>
-      )}
-
-      {activeTab === "data" && (
-        <DataExportSection user={user} workspaces={workspaces} />
       )}
     </main>
   );

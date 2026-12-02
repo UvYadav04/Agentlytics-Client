@@ -1,5 +1,4 @@
 export type SidebarTab =
-  | "home"
   | "chats"
   | "files"
   | "databases"

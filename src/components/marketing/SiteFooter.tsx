@@ -67,9 +67,22 @@ export default function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row">
-          <span>&copy; {new Date().getFullYear()} TraceRow</span>
-          <span>No answer without evidence traced to a real file.</span>
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted sm:flex-row">
+          <span>&copy; {new Date().getFullYear()} TraceRow &middot; No answer without evidence traced to a real file.</span>
+          <nav aria-label="Privacy and legal" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link href="/privacy?tab=privacy" className="transition-colors hover:text-text">
+              Privacy Policy
+            </Link>
+            <Link href="/privacy?tab=security" className="transition-colors hover:text-text">
+              Security
+            </Link>
+            <Link href="/privacy?tab=compliance" className="transition-colors hover:text-text">
+              Retention &amp; GDPR
+            </Link>
+            <Link href="/privacy?tab=terms" className="transition-colors hover:text-text">
+              Data Terms
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

@@ -11,6 +11,7 @@ const STATIC_PAGES: { path: string; changeFrequency: Entry["changeFrequency"]; p
   { path: "/get-started", changeFrequency: "monthly", priority: 0.9 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
   { path: "/signup", changeFrequency: "yearly", priority: 0.4 },
+  { path: "/privacy", changeFrequency: "monthly", priority: 0.5 },
   { path: "/feedback", changeFrequency: "yearly", priority: 0.2 },
 ];
 

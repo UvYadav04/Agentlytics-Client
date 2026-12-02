@@ -10,6 +10,7 @@ import {
   useGetDatabasesQuery,
   useGetMeQuery,
   useGetMessagesQuery,
+  useGetUsageQuery,
   useGetWorkspacesQuery,
   useRetryMessageMutation,
   useSendMessageMutation,
@@ -26,6 +27,7 @@ import InputBar from "@/components/chat/InputBar";
 import ChatLanding from "@/components/chat/ChatLanding";
 import EmptyChatComposer from "@/components/chat/EmptyChatComposer";
 import DashboardPanel, { type RightSection } from "@/components/chat/DashboardPanel";
+import OutOfCreditsBanner from "@/components/chat/OutOfCreditsBanner";
 import FileViewerProvider from "@/components/files/FileViewerProvider";
 import Skeleton from "@/components/ui/Skeleton";
 import WorkspaceShellSkeleton, { ChatMessagesSkeleton } from "./WorkspaceShellSkeleton";
@@ -63,6 +65,8 @@ export default function WorkspaceShell() {
     isLoading: workspacesLoading,
     isFetching: workspacesFetching,
   } = useGetWorkspacesQuery(undefined, { skip: !user });
+  const { data: usage } = useGetUsageQuery(undefined, { skip: !user });
+  const outOfCredits = Boolean(usage && (usage.credits_remaining_usd ?? 0) <= 0);
 
   const [liveInvestigationId, setLiveInvestigationId] = useState<string | null>(null);
   const [limitMessage, setLimitMessage] = useState<string | null>(null);
@@ -198,7 +202,7 @@ export default function WorkspaceShell() {
   }
 
   async function handleSend(content: string, fileIds: string[]) {
-    if (!chatId) return;
+    if (!chatId || outOfCredits) return;
     if (pendingQuestion && liveInvestigationId) {
       await handleAnswer(content, pendingQuestion.question_id).catch(() => undefined);
       return;
@@ -239,6 +243,7 @@ export default function WorkspaceShell() {
       if (res.limited) {
         setLimitMessage(res.limit_message);
         setRequestStartedAt(null);
+        dispatch(api.util.invalidateTags(["Usage"]));
       } else {
         setLiveInvestigationId(res.investigation_id);
       }
@@ -252,7 +257,7 @@ export default function WorkspaceShell() {
   }
 
   async function handleRetry(messageId: string, mode: RetryMode) {
-    if (!chatId || liveInvestigationId || sending) return;
+    if (!chatId || liveInvestigationId || sending || outOfCredits) return;
     setLimitMessage(null);
     setSending(true);
     setRequestStartedAt(Date.now());
@@ -264,6 +269,7 @@ export default function WorkspaceShell() {
         setLimitMessage(res.limit_message);
         setRequestStartedAt(null);
         clearRetry();
+        if (res.limited) dispatch(api.util.invalidateTags(["Usage"]));
         return;
       }
       setLiveInvestigationId(res.investigation_id);
@@ -282,7 +288,7 @@ export default function WorkspaceShell() {
   }
 
   async function handleStartChat(content: string) {
-    if (!workspaceId || startingChat) return;
+    if (!workspaceId || startingChat || outOfCredits) return;
     setStartingChat(true);
     setSending(true);
     setRequestStartedAt(Date.now());
@@ -320,6 +326,7 @@ export default function WorkspaceShell() {
       if (res.limited) {
         setLimitMessage(res.limit_message);
         setRequestStartedAt(null);
+        dispatch(api.util.invalidateTags(["Usage"]));
       } else {
         setLiveInvestigationId(res.investigation_id);
       }
@@ -435,7 +442,7 @@ export default function WorkspaceShell() {
             </div>
           )}
 
-          {limitMessage && (
+          {limitMessage && !outOfCredits && (
             <div className="border-b border-border bg-gold/15 px-4 py-2 text-center text-sm text-accent-dark">
               {limitMessage}
             </div>
@@ -444,10 +451,14 @@ export default function WorkspaceShell() {
           {chatId && (messagesLoading || (messagesFetching && visibleMessages.length === 0)) && visibleMessages.length === 0 ? (
             <ChatMessagesSkeleton />
           ) : chatId && showEmptyComposer ? (
-            <EmptyChatComposer
-              submitting={sending}
-              onSubmit={(content) => handleSend(content, [])}
-            />
+            outOfCredits ? (
+              <OutOfCreditsBanner variant="centered" />
+            ) : (
+              <EmptyChatComposer
+                submitting={sending}
+                onSubmit={(content) => handleSend(content, [])}
+              />
+            )
           ) : chatId ? (
             <>
               <MessageList
@@ -464,24 +475,32 @@ export default function WorkspaceShell() {
                 onRetry={handleRetry}
                 retryingMessageId={retryingMessageId}
               />
-              <InputBar
-                workspaceId={workspaceId ?? ""}
-                disabled={!chatId}
-                busy={!!liveInvestigationId || sending}
-                onSend={handleSend}
-                onStop={handleStop}
-              />
+              {outOfCredits && !liveInvestigationId ? (
+                <OutOfCreditsBanner variant="bar" />
+              ) : (
+                <InputBar
+                  workspaceId={workspaceId ?? ""}
+                  disabled={!chatId}
+                  busy={!!liveInvestigationId || sending}
+                  onSend={handleSend}
+                  onStop={handleStop}
+                />
+              )}
             </>
           ) : workspaceId ? (
-            <ChatLanding
-              chats={chats}
-              submitting={startingChat}
-              hasConnectedDatabase={hasConnectedDatabase}
-              onStartChat={handleStartChat}
-              onSelectChat={selectChat}
-              onNewChat={handleNewChat}
-              onConnectDatabase={() => setConnectDatabase({ reconnectTarget: null })}
-            />
+            outOfCredits ? (
+              <OutOfCreditsBanner variant="centered" />
+            ) : (
+              <ChatLanding
+                chats={chats}
+                submitting={startingChat}
+                hasConnectedDatabase={hasConnectedDatabase}
+                onStartChat={handleStartChat}
+                onSelectChat={selectChat}
+                onNewChat={handleNewChat}
+                onConnectDatabase={() => setConnectDatabase({ reconnectTarget: null })}
+              />
+            )
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft">
