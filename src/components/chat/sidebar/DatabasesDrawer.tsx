@@ -6,6 +6,7 @@ import { useGetDatabasesQuery } from "@/lib/api/apiSlice";
 import type { DatabaseConnection } from "@/lib/types";
 import DatabaseDetailsModal from "@/components/database/DatabaseDetailsModal";
 import { describeExpiry } from "@/components/database/guides";
+import Skeleton from "@/components/ui/Skeleton";
 
 const STATUS_DOT: Record<DatabaseConnection["status"], string> = {
   connected: "bg-teal",
@@ -28,7 +29,8 @@ export default function DatabasesDrawer({
   onConnect: (reconnectTarget?: DatabaseConnection) => void;
   onClose?: () => void;
 }) {
-  const { data: connections = [] } = useGetDatabasesQuery(workspaceId);
+  const { data: connections = [], isLoading, isFetching } = useGetDatabasesQuery(workspaceId);
+  const connectionsLoading = isLoading || (isFetching && connections.length === 0);
   const [selected, setSelected] = useState<DatabaseConnection | null>(null);
 
   return (
@@ -37,9 +39,13 @@ export default function DatabasesDrawer({
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold tracking-tight text-text">Databases</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
-            {connections.length}
-          </span>
+          {connectionsLoading ? (
+            <Skeleton className="h-5 w-7 rounded-full" />
+          ) : (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
+              {connections.length}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -55,7 +61,13 @@ export default function DatabasesDrawer({
 
       {/* Database list */}
       <div className="flex-1 overflow-y-auto p-3">
-        {connections.length === 0 ? (
+        {connectionsLoading ? (
+          <div className="space-y-2">
+            {[0, 1, 2].map((idx) => (
+              <Skeleton key={idx} className="block h-[78px] w-full rounded-xl" />
+            ))}
+          </div>
+        ) : connections.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center text-xs text-muted">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold">
               <Database className="size-6" />

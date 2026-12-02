@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useGetFileTablePageQuery } from "@/lib/api/apiSlice";
 import type { FileViewInfo } from "@/lib/types";
+import Skeleton from "@/components/ui/Skeleton";
 import { viewerErrorMessage } from "./viewerUtils";
 
 const PAGE_SIZES = [50, 100, 250, 500];
@@ -58,10 +59,22 @@ export default function TableView({ info, onUnavailable }: { info: FileViewInfo;
       )}
 
       <div className="relative min-h-0 flex-1 overflow-auto bg-card">
-        {isLoading ? (
-          <div className="flex h-full items-center justify-center text-sm text-muted">
-            <Loader2 className="mr-2 size-4 animate-spin" />
-            Loading rows...
+        {isLoading || (isFetching && !data) ? (
+          <div className="p-3">
+            <div className="grid grid-cols-6 gap-2 border-b border-border pb-2">
+              {[0, 1, 2, 3, 4, 5].map((idx) => (
+                <Skeleton key={idx} className="h-5 w-full" />
+              ))}
+            </div>
+            <div className="mt-2 space-y-2">
+              {Array.from({ length: 10 }).map((_, rowIdx) => (
+                <div key={rowIdx} className="grid grid-cols-6 gap-2">
+                  {[0, 1, 2, 3, 4, 5].map((colIdx) => (
+                    <Skeleton key={colIdx} className="h-5 w-full" />
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         ) : rows.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-muted">This sheet is empty.</div>

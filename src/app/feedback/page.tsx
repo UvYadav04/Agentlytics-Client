@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useGetMeQuery, useSubmitFeedbackMutation } from "@/lib/api/apiSlice";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function FeedbackPage() {
-  const { data: user, isLoading: loading } = useGetMeQuery();
+  const { data: user, isLoading, isFetching, isUninitialized } = useGetMeQuery();
+  const loading = isLoading || isFetching || isUninitialized;
   const [submitFeedback, { isLoading: sending }] = useSubmitFeedbackMutation();
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
@@ -19,8 +21,9 @@ export default function FeedbackPage() {
       </p>
 
       {loading ? (
-        <div className="rounded-card border border-border bg-card p-6 shadow-card text-sm text-muted">
-          Loading...
+        <div className="rounded-card border border-border bg-card p-6 shadow-card">
+          <Skeleton className="block h-[138px] w-full rounded-lg" />
+          <Skeleton className="mt-4 block h-9 w-32 rounded-full" />
         </div>
       ) : !user ? (
         <div className="rounded-card border border-border bg-card p-6 shadow-card flex flex-col items-start gap-4">

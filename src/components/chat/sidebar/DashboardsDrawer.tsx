@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 import { useGetDashboardsQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function DashboardsDrawer({
   workspaceId,
@@ -11,7 +12,8 @@ export default function DashboardsDrawer({
   workspaceId: string;
   onClose?: () => void;
 }) {
-  const { data: dashboards = [] } = useGetDashboardsQuery(workspaceId);
+  const { data: dashboards = [], isLoading, isFetching } = useGetDashboardsQuery(workspaceId);
+  const dashboardsLoading = isLoading || (isFetching && dashboards.length === 0);
 
   return (
     <div className="flex h-full flex-col bg-card text-text">
@@ -19,15 +21,25 @@ export default function DashboardsDrawer({
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold tracking-tight text-text">Dashboards</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
-            {dashboards.length}
-          </span>
+          {dashboardsLoading ? (
+            <Skeleton className="h-5 w-7 rounded-full" />
+          ) : (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
+              {dashboards.length}
+            </span>
+          )}
         </div>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-3">
-        {dashboards.length === 0 ? (
+        {dashboardsLoading ? (
+          <div className="space-y-1.5">
+            {[0, 1, 2].map((idx) => (
+              <Skeleton key={idx} className="block h-11 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : dashboards.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center text-xs text-muted">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold">
               <LayoutDashboard className="size-6" />

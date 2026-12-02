@@ -583,8 +583,24 @@ export default function LiveChart({
           </div>
         </header>
 
-        {loading && !data ? (
-          <div className={`animate-pulse rounded-lg ${isSingle ? "h-[300px]" : "h-[220px]"}`} style={{ background: tokens.grid }} />
+        {loading ? (
+          isMetric ? (
+            <div className={`flex flex-col justify-center ${isSingle ? "h-[140px]" : "h-[96px]"}`}>
+              <div
+                className={`animate-pulse rounded-lg ${isSingle ? "h-12 w-40" : "h-10 w-32"}`}
+                style={{ background: tokens.grid }}
+              />
+              <div
+                className="mt-2.5 h-3.5 w-24 animate-pulse rounded"
+                style={{ background: tokens.grid }}
+              />
+            </div>
+          ) : (
+            <div
+              className={`animate-pulse rounded-lg ${isSingle ? "h-[380px]" : "h-[290px]"}`}
+              style={{ background: tokens.grid }}
+            />
+          )
         ) : data?.error ? (
           <div className="flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-xs" style={{ background: tokens.panel, color: tokens.textSecondary }}>
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-rust" />

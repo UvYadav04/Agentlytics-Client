@@ -12,9 +12,9 @@ import {
   Share2,
   Sparkles,
 } from "lucide-react";
-import { useGetMeQuery } from "@/lib/api/apiSlice";
-import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
+import { useDefaultWorkspaceState } from "@/lib/hooks/useDefaultWorkspacePath";
 import Reveal from "@/components/Reveal";
+import Skeleton from "@/components/ui/Skeleton";
 
 
 const CAPABILITIES = [
@@ -74,12 +74,14 @@ function MiniBarChart({ className = "" }: { className?: string }) {
 }
 
 function FinalCTA() {
-  const { data: user, isLoading: loading } = useGetMeQuery();
-  const workspaceHref = useDefaultWorkspaceHref("");
+  const { user, href: workspaceHref, isAuthLoading, isWorkspaceLoading } = useDefaultWorkspaceState("");
+  const loading = isAuthLoading || isWorkspaceLoading;
 
   return (
     <div className="mt-8 flex justify-center">
-      {loading ? null : user ? (
+      {loading ? (
+        <Skeleton className="h-12 w-48 rounded-full" />
+      ) : user ? (
         workspaceHref ? (
           <Link
             href={workspaceHref}

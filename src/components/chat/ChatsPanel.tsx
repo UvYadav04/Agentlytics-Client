@@ -8,6 +8,7 @@ import {
   useRenameChatMutation,
 } from "@/lib/api/apiSlice";
 import SidebarSection from "./SidebarSection";
+import Skeleton from "@/components/ui/Skeleton";
 import { Pencil, Trash } from "lucide-react";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
@@ -28,7 +29,7 @@ export default function ChatsPanel({
   open: boolean;
   onToggle: () => void;
 }) {
-  const { data: chats = [] } = useGetChatsQuery(workspaceId);
+  const { data: chats = [], isLoading: chatsLoading } = useGetChatsQuery(workspaceId);
   const [createChat, { isLoading: creating }] = useCreateChatMutation();
   const [renameChat] = useRenameChatMutation();
   const [deleteChat] = useDeleteChatMutation();
@@ -89,11 +90,17 @@ export default function ChatsPanel({
       )}
 
       <ul className="max-h-72 space-y-1 overflow-y-auto">
-        {chats.length === 0 && (
+        {chatsLoading ? (
+          [0, 1, 2, 3].map((idx) => (
+            <li key={idx}>
+              <Skeleton className="block h-8 w-full rounded-lg" />
+            </li>
+          ))
+        ) : chats.length === 0 ? (
           <li className="px-1.5 py-2 text-xs text-muted">
             No chats yet
           </li>
-        )}
+        ) : null}
         {chats.map((c) => (
           <li
             key={c.id}

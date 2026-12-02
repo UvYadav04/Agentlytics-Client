@@ -23,9 +23,9 @@ import {
   Sparkles,
   Table2,
 } from "lucide-react";
-import { useGetMeQuery } from "@/lib/api/apiSlice";
-import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
+import { useDefaultWorkspaceState } from "@/lib/hooks/useDefaultWorkspacePath";
 import Reveal from "@/components/Reveal";
+import Skeleton from "@/components/ui/Skeleton";
 import SpotlightCursor from "@/components/cursor/SpotlightCursor";
 import FaqList from "@/components/marketing/FaqList";
 import PrimaryCTA from "@/components/marketing/PrimaryCTA";
@@ -256,8 +256,13 @@ function CTAButton() {
 }
 
 function ConnectDatabaseButton() {
-  const { data: user } = useGetMeQuery();
-  const connectHref = useDefaultWorkspaceHref("/get-started", "?connect=database");
+  const { user, href: connectHref, isAuthLoading, isWorkspaceLoading } = useDefaultWorkspaceState(
+    "/get-started",
+    "?connect=database"
+  );
+  if (isAuthLoading || isWorkspaceLoading) {
+    return <Skeleton className="h-12 w-[212px] rounded-full" />;
+  }
   return (
     <Link
       href={user ? connectHref : "/get-started"}

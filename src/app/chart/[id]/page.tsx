@@ -4,21 +4,32 @@ import { useParams, useRouter } from "next/navigation";
 import { useGetChartQuery } from "@/lib/api/apiSlice";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import AutoHeightIframe from "@/components/AutoHeightIframe";
+import Skeleton from "@/components/ui/Skeleton";
+
+function ChartPageSkeleton() {
+  return (
+    <main className="mx-auto max-w-6xl px-6 py-8">
+      <Skeleton className="mb-4 block h-5 w-28" />
+      <Skeleton className="mb-4 block h-7 w-72 max-w-full" />
+      <Skeleton className="block h-[460px] w-full rounded-card" />
+    </main>
+  );
+}
 
 export default function ChartPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const authReady = useRequireAuth();
-  const { data: chart, isError, isLoading } = useGetChartQuery(params.id, { skip: !authReady });
+  const { data: chart, isError, isLoading, isFetching } = useGetChartQuery(params.id, { skip: !authReady });
 
   if (!authReady) {
-    return <div className="p-10 text-center text-muted">Loading...</div>;
+    return <ChartPageSkeleton />;
   }
   if (isError) {
     return <div className="p-10 text-center text-rust">Failed to load chart</div>;
   }
-  if (isLoading || !chart) {
-    return <div className="p-10 text-center text-muted">Loading...</div>;
+  if (isLoading || (isFetching && !chart) || !chart) {
+    return <ChartPageSkeleton />;
   }
 
   return (

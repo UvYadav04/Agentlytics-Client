@@ -4,11 +4,18 @@ import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useGetMeQuery, useGetWorkspacesQuery } from "@/lib/api/apiSlice";
 import { getDefaultWorkspaceId } from "@/lib/hooks/useDefaultWorkspacePath";
+import WorkspaceShellSkeleton from "@/components/chat/WorkspaceShellSkeleton";
 
 function LegacyChatRedirect() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: user, isLoading: authLoading } = useGetMeQuery();
+  const {
+    data: user,
+    isLoading: meLoading,
+    isFetching: meFetching,
+    isUninitialized: meUninitialized,
+  } = useGetMeQuery();
+  const authLoading = meLoading || meFetching || meUninitialized;
   const { data: workspaces } = useGetWorkspacesQuery(undefined, {
     skip: !user || Boolean(user.default_workspace_id),
   });
@@ -41,17 +48,12 @@ function LegacyChatRedirect() {
     }
   }, [router, searchParams, user, authLoading, workspaces]);
 
-  return (
-    <div className="flex h-[calc(100vh-57px)] items-center justify-center text-sm text-muted">
-      <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-      <span className="ml-2">Redirecting...</span>
-    </div>
-  );
+  return <WorkspaceShellSkeleton />;
 }
 
 export default function LegacyChatPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<WorkspaceShellSkeleton />}>
       <LegacyChatRedirect />
     </Suspense>
   );

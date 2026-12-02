@@ -3,10 +3,27 @@
 import Link from "next/link";
 import { Coins } from "lucide-react";
 import { useGetMeQuery, useGetUsageQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function UsageIndicator() {
-  const { data: user } = useGetMeQuery();
-  const { data: usage } = useGetUsageQuery(undefined, { skip: !user });
+  const {
+    data: user,
+    isLoading: userLoading,
+    isFetching: userFetching,
+    isUninitialized: userUninitialized,
+  } = useGetMeQuery();
+  const {
+    data: usage,
+    isLoading: usageLoading,
+    isFetching: usageFetching,
+  } = useGetUsageQuery(undefined, { skip: !user });
+
+  const isUserPending = userLoading || userFetching || userUninitialized;
+  const isUsagePending = Boolean(user && (usageLoading || usageFetching));
+
+  if (isUserPending || isUsagePending) {
+    return <Skeleton className="h-[30px] w-20 shrink-0 rounded-full sm:w-[126px]" />;
+  }
 
   if (!user || !usage) return null;
 

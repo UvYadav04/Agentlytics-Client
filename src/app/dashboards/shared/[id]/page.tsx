@@ -10,6 +10,7 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
 import AutoHeightIframe from "@/components/AutoHeightIframe";
 import LiveDashboardView from "@/components/dashboard/LiveDashboardView";
+import Skeleton from "@/components/ui/Skeleton";
 
 const SOURCE_LABELS: Record<string, string> = { postgresql: "PostgreSQL", mongodb: "MongoDB", parquet: "Files" };
 
@@ -129,12 +130,37 @@ function SharedFiles({ shared }: { shared: SharedDashboard }) {
   );
 }
 
+function SharedDashboardSkeleton() {
+  return (
+    <main className="mx-auto max-w-7xl px-6 py-8">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Skeleton className="block h-7 w-64 max-w-full" />
+          <Skeleton className="mt-2 block h-4 w-48" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-8 w-28 rounded-full" />
+          <Skeleton className="h-8 w-24 rounded-full" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {[0, 1, 2, 3].map((idx) => (
+          <div key={idx} className="rounded-card border border-border bg-card p-5 shadow-card">
+            <Skeleton className="mb-3 block h-5 w-44" />
+            <Skeleton className="block h-[290px] w-full rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
 export default function SharedDashboardPage() {
   const params = useParams<{ id: string }>();
   const authReady = useRequireAuth(`/login?next=${encodeURIComponent(`/dashboards/shared/${params.id}`)}`);
-  const { data: shared, error, isLoading } = useGetSharedDashboardQuery(params.id, { skip: !authReady });
+  const { data: shared, error, isLoading, isFetching } = useGetSharedDashboardQuery(params.id, { skip: !authReady });
 
-  if (!authReady || isLoading) return <div className="p-10 text-center text-muted">Loading...</div>;
+  if (!authReady || isLoading || (isFetching && !shared)) return <SharedDashboardSkeleton />;
   if (error) {
     const { status, message } = errorDetail(error);
     if (status === 410) return <Notice title="This link has expired" body={message ?? "Ask the owner to share the dashboard again."} />;

@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
-import { useDefaultWorkspaceHref } from "@/lib/hooks/useDefaultWorkspacePath";
+import { useDefaultWorkspaceState } from "@/lib/hooks/useDefaultWorkspacePath";
 import BrandMark from "@/components/marketing/BrandMark";
 import UsageIndicator from "@/components/UsageIndicator";
+import Skeleton from "@/components/ui/Skeleton";
 import { SITE_NAME } from "@/lib/site";
 
 const HIDDEN_ON = ["/login", "/signup", "/forgot-password"];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { data: user, isLoading, isFetching } = useGetMeQuery();
-  const workspaceHref = useDefaultWorkspaceHref("");
+  const { data: user, isLoading, isFetching, isUninitialized } = useGetMeQuery();
+  const { href: workspaceHref, isWorkspaceLoading } = useDefaultWorkspaceState("");
 
-  const loading = isLoading || isFetching;
+  const loading = isLoading || isFetching || isUninitialized;
   const isWorkspacePage = pathname.startsWith("/workspace") || pathname === "/chat";
 
   if (HIDDEN_ON.includes(pathname)) return null;
@@ -44,20 +45,24 @@ export default function Navbar() {
                 About
               </Link>
 
-              {user && workspaceHref && (
+              {loading || (user && isWorkspaceLoading) ? (
+                <Skeleton className="hidden h-8 w-[126px] rounded-full sm:inline-block" />
+              ) : user && workspaceHref ? (
                 <Link
                   href={workspaceHref}
                   className="hidden rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-card transition-colors hover:bg-accent-dark sm:inline-block"
                 >
                   My Workspace
                 </Link>
-              )}
+              ) : null}
             </>
           )}
 
-          {user && <UsageIndicator />}
+          <UsageIndicator />
 
-          {user && (
+          {loading ? (
+            <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+          ) : user ? (
             <Link href="/profile" title="Profile" className="shrink-0 transition-transform hover:scale-105">
               {user.picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -72,8 +77,7 @@ export default function Navbar() {
                 </span>
               )}
             </Link>
-          )}
-          {!user && !loading && (
+          ) : (
             <Link
               href="/login"
               className="rounded-full border border-border px-4 py-1.5 text-sm font-medium text-text transition-colors hover:border-accent hover:text-accent-dark"

@@ -8,6 +8,7 @@ import {
   useRevokeDashboardShareMutation,
 } from "@/lib/api/apiSlice";
 import type { DashboardShare } from "@/lib/types";
+import Skeleton from "@/components/ui/Skeleton";
 
 const VALIDITY_OPTIONS = [
   { days: 1, label: "1 day" },
@@ -64,7 +65,7 @@ export default function ShareDashboardModal({
   const [validDays, setValidDays] = useState(30);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<DashboardShare | null>(null);
-  const { data: shares = [] } = useGetDashboardSharesQuery(dashboardId);
+  const { data: shares = [], isLoading: sharesLoading, isFetching: sharesFetching } = useGetDashboardSharesQuery(dashboardId);
   const [createShare, { isLoading: sharing }] = useCreateDashboardShareMutation();
   const [revokeShare] = useRevokeDashboardShareMutation();
 
@@ -233,7 +234,13 @@ export default function ShareDashboardModal({
 
           <div>
             <h3 className="text-xs font-semibold text-text">Active links</h3>
-            {activeShares.length === 0 ? (
+            {(sharesLoading || (sharesFetching && shares.length === 0)) ? (
+              <div className="mt-2 space-y-2">
+                {[0, 1].map((idx) => (
+                  <Skeleton key={idx} className="block h-[54px] w-full rounded-lg" />
+                ))}
+              </div>
+            ) : activeShares.length === 0 ? (
               <p className="mt-1 text-xs text-muted">Not shared with anyone yet.</p>
             ) : (
               <ul className="mt-2 space-y-2">

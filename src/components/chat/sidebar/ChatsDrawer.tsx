@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import MoreMenu, { type MoreMenuItem } from "@/components/ui/MoreMenu";
+import Skeleton from "@/components/ui/Skeleton";
 import {
   useCreateChatMutation,
   useDeleteChatMutation,
@@ -66,7 +67,8 @@ export default function ChatsDrawer({
   onSelect: (id: string | null) => void;
   onClose?: () => void;
 }) {
-  const { data: chats = EMPTY_CHATS } = useGetChatsQuery(workspaceId);
+  const { data: chats = EMPTY_CHATS, isLoading, isFetching } = useGetChatsQuery(workspaceId);
+  const chatsLoading = isLoading || (isFetching && chats.length === 0);
   const [createChat, { isLoading: creating }] = useCreateChatMutation();
   const [renameChat] = useRenameChatMutation();
   const [deleteChat, { isLoading: deleting }] = useDeleteChatMutation();
@@ -535,9 +537,13 @@ export default function ChatsDrawer({
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold tracking-tight text-text">Chats</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
-            {chats.length}
-          </span>
+          {chatsLoading ? (
+            <Skeleton className="h-5 w-7 rounded-full" />
+          ) : (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
+              {chats.length}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -687,7 +693,13 @@ export default function ChatsDrawer({
 
       {/* Chats List */}
       <div className="flex-1 overflow-y-auto p-2">
-        {filteredChats.length === 0 ? (
+        {chatsLoading ? (
+          <div className="space-y-1.5">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <Skeleton key={idx} className="block h-9 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : filteredChats.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center text-xs text-muted">
             {searchQuery ? (
               <p>No chats matching &quot;{searchQuery}&quot;</p>

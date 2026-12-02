@@ -13,6 +13,7 @@ import {
 import { useFileUploads } from "@/hooks/use-file-uploads";
 import { replacementAccept, useFileReplace, type ReplaceState } from "@/hooks/use-file-replace";
 import MoreMenu, { type MoreMenuItem } from "@/components/ui/MoreMenu";
+import Skeleton from "@/components/ui/Skeleton";
 import { useFileViewer } from "@/components/files/FileViewerProvider";
 import UploadModal from "./UploadModal";
 import SidebarSection from "./SidebarSection";
@@ -384,7 +385,7 @@ export default function FilesPanel({
   const [poll, setPoll] = useState(true);
   const [sortBy, setSortBy] = useState<SortOption>("date");
 
-  const { data: files = [] } = useGetFilesQuery(workspaceId, {
+  const { data: files = [], isLoading: filesLoading } = useGetFilesQuery(workspaceId, {
     pollingInterval: poll ? 3000 : 0,
   });
   const { uploads, startUploads, cancelUpload } = useFileUploads(workspaceId);
@@ -434,9 +435,15 @@ export default function FilesPanel({
         </button>
 
         <ul className="max-h-64 space-y-1.5 overflow-y-auto">
-          {uploads.length === 0 && visibleFiles.length === 0 && (
+          {filesLoading ? (
+            [0, 1, 2].map((idx) => (
+              <li key={idx}>
+                <Skeleton className="block h-11 w-full rounded-lg" />
+              </li>
+            ))
+          ) : uploads.length === 0 && visibleFiles.length === 0 ? (
             <li className="py-2 text-xs text-muted">No files yet.</li>
-          )}
+          ) : null}
 
           {uploads.map((u) => (
             <li

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCreateWorkspaceMutation, useGetWorkspacesQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function WorkspaceSwitcher({
   selectedId,
@@ -10,7 +11,8 @@ export default function WorkspaceSwitcher({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
-  const { data: workspaces = [] } = useGetWorkspacesQuery();
+  const { data: workspaces = [], isLoading, isFetching } = useGetWorkspacesQuery();
+  const workspacesLoading = isLoading || (isFetching && workspaces.length === 0);
   const [createWorkspace, { isLoading: creatingWorkspace }] = useCreateWorkspaceMutation();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
@@ -64,24 +66,28 @@ export default function WorkspaceSwitcher({
         </button>
       )}
 
-      <div className="relative mt-2.5">
-        <span className="pointer-events-none absolute left-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-accent" />
-        <select
-          value={selectedId || ""}
-          onChange={(e) => onSelect(e.target.value)}
-          className="w-full appearance-none rounded-xl border border-accent/25 bg-card py-2 pl-7 pr-8 text-sm font-semibold text-text outline-none transition-colors focus:border-accent"
-        >
-          {workspaces.length === 0 && <option value="">No workspaces yet</option>}
-          {workspaces.map((w) => (
-            <option key={w.id} value={w.id}>
-              {w.name}
-            </option>
-          ))}
-        </select>
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-accent-dark">
-          &#9662;
-        </span>
-      </div>
+      {workspacesLoading ? (
+        <Skeleton className="mt-2.5 block h-[38px] w-full rounded-xl" />
+      ) : (
+        <div className="relative mt-2.5">
+          <span className="pointer-events-none absolute left-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-accent" />
+          <select
+            value={selectedId || ""}
+            onChange={(e) => onSelect(e.target.value)}
+            className="w-full appearance-none rounded-xl border border-accent/25 bg-card py-2 pl-7 pr-8 text-sm font-semibold text-text outline-none transition-colors focus:border-accent"
+          >
+            {workspaces.length === 0 && <option value="">No workspaces yet</option>}
+            {workspaces.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-accent-dark">
+            &#9662;
+          </span>
+        </div>
+      )}
     </div>
   );
 }

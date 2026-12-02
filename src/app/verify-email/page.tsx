@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, XCircle } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
+import Skeleton from "@/components/ui/Skeleton";
 import { useLazyVerifyEmailQuery } from "@/lib/api/apiSlice";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
@@ -34,8 +35,9 @@ function VerifyEmailInner() {
   } else if (isFetching) {
     body = (
       <>
-        <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-        <h1 className="mt-4 text-2xl font-bold tracking-tight">Verifying...</h1>
+        <Skeleton className="h-8 w-8 rounded-full" />
+        <Skeleton className="mt-4 h-8 w-48" />
+        <Skeleton className="mt-2 h-4 w-64 max-w-full" />
       </>
     );
   } else if (error) {
@@ -80,7 +82,11 @@ export default function VerifyEmailPage() {
     <Suspense
       fallback={
         <AuthLayout>
-          <h1 className="text-2xl font-bold tracking-tight">Verify your email</h1>
+          <div className="flex flex-col">
+            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="mt-4 h-8 w-48" />
+            <Skeleton className="mt-2 h-4 w-64 max-w-full" />
+          </div>
         </AuthLayout>
       }
     >

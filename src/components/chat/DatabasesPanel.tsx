@@ -7,6 +7,7 @@ import type { DatabaseConnection } from "@/lib/types";
 import DatabaseDetailsModal from "@/components/database/DatabaseDetailsModal";
 import { describeExpiry } from "@/components/database/guides";
 import SidebarSection from "./SidebarSection";
+import Skeleton from "@/components/ui/Skeleton";
 
 const STATUS_DOT: Record<DatabaseConnection["status"], string> = {
   connected: "bg-accent",
@@ -25,7 +26,7 @@ export default function DatabasesPanel({
   onToggle: () => void;
   onConnect: (reconnectTarget?: DatabaseConnection) => void;
 }) {
-  const { data: connections = [] } = useGetDatabasesQuery(workspaceId);
+  const { data: connections = [], isLoading: connectionsLoading } = useGetDatabasesQuery(workspaceId);
   const [selected, setSelected] = useState<DatabaseConnection | null>(null);
 
   return (
@@ -45,9 +46,15 @@ export default function DatabasesPanel({
         </button>
 
         <ul className="max-h-56 space-y-1.5 overflow-y-auto">
-          {connections.length === 0 && (
+          {connectionsLoading ? (
+            [0, 1].map((idx) => (
+              <li key={idx}>
+                <Skeleton className="block h-11 w-full rounded-lg" />
+              </li>
+            ))
+          ) : connections.length === 0 ? (
             <li className="py-2 text-xs text-muted">Connect MongoDB or PostgreSQL with a read-only user.</li>
-          )}
+          ) : null}
           {connections.map((connection) => {
             const Icon = connection.db_type === "mongodb" ? Leaf : Database;
             return (

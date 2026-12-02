@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { useGetReportQuery } from "@/lib/api/apiSlice";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import AutoHeightIframe from "@/components/AutoHeightIframe";
+import Skeleton from "@/components/ui/Skeleton";
 
 const CSV_PREVIEW_ROW_LIMIT = 500;
 
@@ -75,7 +76,24 @@ function CsvTable({ url }: { url: string }) {
     return <p className="text-sm text-rust">Couldn't load the CSV preview - the download button below still works.</p>;
   }
   if (!parsed) {
-    return <p className="text-sm text-muted">Loading preview...</p>;
+    return (
+      <div className="overflow-hidden rounded-lg border border-border">
+        <div className="grid grid-cols-4 gap-2 border-b border-border bg-bg px-3 py-2.5">
+          {[0, 1, 2, 3].map((idx) => (
+            <Skeleton key={idx} className="h-4 w-full" />
+          ))}
+        </div>
+        <div className="space-y-2 p-3">
+          {[0, 1, 2, 3, 4, 5].map((rowIdx) => (
+            <div key={rowIdx} className="grid grid-cols-4 gap-2">
+              {[0, 1, 2, 3].map((colIdx) => (
+                <Skeleton key={colIdx} className="h-4 w-full" />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
   }
   if (parsed.length === 0) {
     return <p className="text-sm text-muted">This CSV is empty.</p>;
@@ -126,10 +144,28 @@ function CsvTable({ url }: { url: string }) {
   );
 }
 
+function ReportPageSkeleton() {
+  return (
+    <main className="mx-auto max-w-3xl px-6 py-8">
+      <Skeleton className="mb-2 block h-7 w-72 max-w-full" />
+      <Skeleton className="mb-6 block h-3.5 w-40" />
+      <div className="rounded-card border border-border bg-card p-8 shadow-card space-y-4">
+        <Skeleton className="block h-5 w-1/2" />
+        <Skeleton className="block h-4 w-full" />
+        <Skeleton className="block h-4 w-11/12" />
+        <Skeleton className="block h-4 w-4/5" />
+        <Skeleton className="mt-4 block h-36 w-full rounded-lg" />
+        <Skeleton className="block h-4 w-full" />
+        <Skeleton className="block h-4 w-5/6" />
+      </div>
+    </main>
+  );
+}
+
 export default function ReportPage() {
   const params = useParams<{ id: string }>();
   const authReady = useRequireAuth();
-  const { data: report, isError, isLoading } = useGetReportQuery(params.id, { skip: !authReady });
+  const { data: report, isError, isLoading, isFetching } = useGetReportQuery(params.id, { skip: !authReady });
   const [markdown, setMarkdown] = useState<string | null>(null);
 
   useEffect(() => {
@@ -141,9 +177,9 @@ export default function ReportPage() {
     }
   }, [report?.format, report?.url]);
 
-  if (!authReady) return <div className="p-10 text-center text-muted">Loading...</div>;
+  if (!authReady) return <ReportPageSkeleton />;
   if (isError) return <div className="p-10 text-center text-rust">Failed to load report</div>;
-  if (isLoading || !report) return <div className="p-10 text-center text-muted">Loading...</div>;
+  if (isLoading || (isFetching && !report) || !report) return <ReportPageSkeleton />;
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-8">
@@ -165,7 +201,12 @@ export default function ReportPage() {
           {markdown ? (
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>
           ) : (
-            <p className="text-muted text-sm">Loading content...</p>
+            <div className="space-y-3">
+              <Skeleton className="block h-5 w-1/2" />
+              <Skeleton className="block h-4 w-full" />
+              <Skeleton className="block h-4 w-11/12" />
+              <Skeleton className="block h-4 w-4/5" />
+            </div>
           )}
         </div>
       )}

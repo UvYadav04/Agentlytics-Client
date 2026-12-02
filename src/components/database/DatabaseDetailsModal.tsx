@@ -11,6 +11,7 @@ import {
 import type { DatabaseConnection, RememberOption } from "@/lib/types";
 import { DATABASE_GUIDES, REMEMBER_OPTIONS, describeExpiry } from "./guides";
 import SchemaTree from "./SchemaTree";
+import Skeleton from "@/components/ui/Skeleton";
 
 function errorMessage(err: unknown, fallback: string) {
   const data = (err as { data?: { detail?: unknown } } | undefined)?.data;
@@ -26,7 +27,7 @@ export default function DatabaseDetailsModal({
   onClose: () => void;
   onReconnect: (connection: DatabaseConnection) => void;
 }) {
-  const { data: detail, isLoading } = useGetDatabaseQuery(connection.id);
+  const { data: detail, isLoading, isFetching } = useGetDatabaseQuery(connection.id);
   const [refreshSchema, { isLoading: refreshing }] = useRefreshDatabaseSchemaMutation();
   const [updateConnection] = useUpdateDatabaseConnectionMutation();
   const [deleteConnection, { isLoading: deleting }] = useDeleteDatabaseConnectionMutation();
@@ -202,8 +203,12 @@ export default function DatabaseDetailsModal({
                 </button>
               )}
             </div>
-            {isLoading || !detail ? (
-              <div className="h-32 animate-pulse rounded-lg bg-border/30" />
+            {isLoading || (isFetching && !detail) || !detail ? (
+              <div className="space-y-2 rounded-lg border border-border bg-bg/50 p-3">
+                {[0, 1, 2, 3].map((idx) => (
+                  <Skeleton key={idx} className="block h-6 w-full rounded" />
+                ))}
+              </div>
             ) : (
               <SchemaTree schema={detail.schema} dbType={detail.db_type} maxHeightClass="max-h-[40vh]" />
             )}

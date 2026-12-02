@@ -6,6 +6,7 @@ import { useLazyGetFileTextChunkQuery } from "@/lib/api/apiSlice";
 import type { FileViewInfo } from "@/lib/types";
 import { ViewerMessage } from "./TableView";
 import { formatBytes, viewerErrorMessage } from "./viewerUtils";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function TextView({ info, onUnavailable }: { info: FileViewInfo; onUnavailable?: () => void }) {
   const [chunks, setChunks] = useState<string[]>([]);
@@ -47,9 +48,13 @@ export default function TextView({ info, onUnavailable }: { info: FileViewInfo; 
 
   if (chunks.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-muted">
-        <Loader2 className="mr-2 size-4 animate-spin" />
-        Loading text...
+      <div className="h-full space-y-2.5 overflow-hidden bg-card p-4">
+        {Array.from({ length: 12 }).map((_, idx) => (
+          <div key={idx} className="flex items-center gap-3">
+            <Skeleton className="h-4 w-8 shrink-0" />
+            <Skeleton className={`h-4 ${idx % 3 === 0 ? "w-3/4" : idx % 3 === 1 ? "w-11/12" : "w-2/3"}`} />
+          </div>
+        ))}
       </div>
     );
   }

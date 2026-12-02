@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { useGetWorkspaceReportsQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function ReportsDrawer({
   workspaceId,
@@ -11,7 +12,8 @@ export default function ReportsDrawer({
   workspaceId: string;
   onClose?: () => void;
 }) {
-  const { data: allReports = [] } = useGetWorkspaceReportsQuery(workspaceId);
+  const { data: allReports = [], isLoading, isFetching } = useGetWorkspaceReportsQuery(workspaceId);
+  const reportsLoading = isLoading || (isFetching && allReports.length === 0);
   const reports = allReports.filter((r) => r.format !== "csv");
   const csvFiles = allReports.filter((r) => r.format === "csv");
 
@@ -21,15 +23,25 @@ export default function ReportsDrawer({
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold tracking-tight text-text">Reports</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
-            {allReports.length}
-          </span>
+          {reportsLoading ? (
+            <Skeleton className="h-5 w-7 rounded-full" />
+          ) : (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
+              {allReports.length}
+            </span>
+          )}
         </div>
       </div>
 
       {/* Content */}
       <div className="flex-1 space-y-4 overflow-y-auto p-3">
-        {allReports.length === 0 ? (
+        {reportsLoading ? (
+          <div className="space-y-1.5">
+            {[0, 1, 2].map((idx) => (
+              <Skeleton key={idx} className="block h-11 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : allReports.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center text-xs text-muted">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-plum/15 text-plum">
               <FileText className="size-6" />

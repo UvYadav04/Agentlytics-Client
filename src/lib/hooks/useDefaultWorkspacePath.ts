@@ -13,10 +13,34 @@ export function getDefaultWorkspaceId(
   return user?.default_workspace_id ?? null;
 }
 
-export function useDefaultWorkspaceHref(fallback = "/login", query = ""): string {
-  const { data: user } = useGetMeQuery();
-  const { data: workspaces } = useGetWorkspacesQuery(undefined, { skip: !user });
+export function useDefaultWorkspaceState(fallback = "/login", query = "") {
+  const {
+    data: user,
+    isLoading: userLoading,
+    isFetching: userFetching,
+    isUninitialized: userUninitialized,
+  } = useGetMeQuery();
+  const {
+    data: workspaces,
+    isLoading: workspacesLoading,
+    isFetching: workspacesFetching,
+  } = useGetWorkspacesQuery(undefined, { skip: !user });
+
   const id = getDefaultWorkspaceId(user, workspaces);
-  if (!id) return fallback;
-  return `/workspace/${encodeURIComponent(id)}${query}`;
+  const href = id ? `/workspace/${encodeURIComponent(id)}${query}` : fallback;
+  const isAuthLoading = userLoading || userFetching || userUninitialized;
+  const isWorkspaceLoading = Boolean(user && !id && (workspacesLoading || workspacesFetching));
+
+  return {
+    user,
+    href,
+    workspaceId: id,
+    isAuthLoading,
+    isWorkspaceLoading,
+    isLoading: isAuthLoading || isWorkspaceLoading,
+  };
+}
+
+export function useDefaultWorkspaceHref(fallback = "/login", query = ""): string {
+  return useDefaultWorkspaceState(fallback, query).href;
 }

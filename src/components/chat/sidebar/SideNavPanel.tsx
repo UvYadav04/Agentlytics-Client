@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, type RefObject } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import {
-  ChevronsUpDown,
   Database,
   FileText,
   Files,
@@ -11,12 +10,11 @@ import {
   LayoutDashboard,
   LineChart,
   MessageSquare,
-  Plus,
   Settings,
 } from "lucide-react";
 import type { SidebarCounts, SidebarTab } from "./types";
-import type { Workspace } from "@/lib/types";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 
 interface NavItem {
   id: SidebarTab;
@@ -28,31 +26,18 @@ interface NavItem {
 export default function SideNavPanel({
   activeTab,
   chatId,
-  workspaceId,
-  workspaces,
-  workspaceMenuOpen,
-  workspaceTriggerRef,
   counts,
-  onToggleWorkspaceMenu,
-  onOpenCreateWorkspace,
   onSelectTab,
 }: {
   activeTab: SidebarTab;
   drawerOpen: boolean;
   chatId?: string | null;
-  workspaceId: string | null;
-  workspaces: Workspace[];
-  workspaceMenuOpen: boolean;
-  workspaceTriggerRef: RefObject<HTMLButtonElement>;
   counts: SidebarCounts;
   onToggleDrawer: () => void;
-  onToggleWorkspaceMenu: () => void;
-  onOpenCreateWorkspace: () => void;
   onSelectTab: (tab: SidebarTab) => void;
 }) {
-  const { data: user } = useGetMeQuery();
-  const activeWorkspace = workspaces.find((w) => w.id === workspaceId) ?? null;
-  const workspaceInitial = activeWorkspace?.name?.trim().slice(0, 1).toUpperCase() || "W";
+  const { data: user, isLoading, isFetching, isUninitialized } = useGetMeQuery();
+  const userLoading = isLoading || isFetching || isUninitialized;
 
   const navItems: NavItem[] = useMemo(
     () => [
@@ -101,51 +86,6 @@ export default function SideNavPanel({
     <aside className="relative flex h-full w-16 shrink-0 flex-col items-center justify-between border-r border-border bg-card px-2 py-3 text-text select-none z-20">
       {/* Top Section */}
       <div className="flex w-full flex-col items-center gap-3">
-        {/* Workspace Switcher */}
-        <div className="group relative flex items-center justify-center">
-          <button
-            ref={workspaceTriggerRef}
-            type="button"
-            onClick={onToggleWorkspaceMenu}
-            aria-label="Switch workspace"
-            aria-expanded={workspaceMenuOpen}
-            aria-haspopup="menu"
-            className={`relative flex h-10 w-10 items-center justify-center rounded-xl border text-sm font-bold transition-all active:scale-95 ${
-              workspaceMenuOpen
-                ? "border-accent bg-accent text-white shadow-card"
-                : "border-border bg-bg text-text hover:border-accent/60 hover:bg-accent-soft/40 hover:text-accent-dark"
-            }`}
-          >
-            <span>{workspaceInitial}</span>
-            <ChevronsUpDown className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-card p-0.5 text-muted ring-1 ring-border" />
-          </button>
-          {!workspaceMenuOpen && (
-            <div className="pointer-events-none absolute left-full ml-3 hidden whitespace-nowrap rounded-lg bg-text px-2.5 py-1 text-xs font-medium text-white shadow-lg group-hover:flex z-50 items-center gap-1.5">
-              <span>{activeWorkspace ? activeWorkspace.name : "Switch workspace"}</span>
-              {activeWorkspace?.is_default && (
-                <span className="rounded bg-white/20 px-1 py-0.5 text-[9px] text-white">Default</span>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Create Workspace Button */}
-        <div className="group relative flex items-center justify-center">
-          <button
-            type="button"
-            onClick={onOpenCreateWorkspace}
-            aria-label="Create workspace"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-dashed border-accent/40 bg-accent-soft/30 text-accent-dark transition-all hover:border-accent hover:bg-accent hover:text-white hover:shadow-card active:scale-95"
-          >
-            <Plus className="size-5" />
-          </button>
-          <div className="pointer-events-none absolute left-full ml-3 hidden whitespace-nowrap rounded-lg bg-text px-2.5 py-1 text-xs font-medium text-white shadow-lg group-hover:flex z-50 items-center gap-1.5">
-            <span>New Workspace</span>
-          </div>
-        </div>
-
-        <div className="my-0.5 h-px w-full bg-border/70" />
-
         {/* Navigation Items (Icons only, with count badges and tooltips) */}
         <nav className="flex w-full flex-col gap-1 items-center">
           {navItems.map((item) => {
@@ -231,7 +171,11 @@ export default function SideNavPanel({
         </div>
 
         {/* User Profile */}
-        {user && (
+        {userLoading ? (
+          <div className="flex h-11 w-full items-center justify-center rounded-xl">
+            <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+          </div>
+        ) : user ? (
           <div className="group relative flex w-full justify-center">
             <Link
               href="/profile"
@@ -256,7 +200,7 @@ export default function SideNavPanel({
               <span>{user.name}</span>
             </div>
           </div>
-        )}
+        ) : null}
       </div>
     </aside>
   );

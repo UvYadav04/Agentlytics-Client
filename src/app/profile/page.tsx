@@ -38,6 +38,7 @@ import {
   useLogoutMutation,
 } from "@/lib/api/apiSlice";
 import { getDefaultWorkspaceId } from "@/lib/hooks/useDefaultWorkspacePath";
+import Skeleton from "@/components/ui/Skeleton";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
   const data = (err as { data?: unknown } | undefined)?.data as
@@ -650,13 +651,78 @@ function _resolveTab(raw: string | null): ProfileTab {
   return "overview";
 }
 
+function ProfilePageSkeleton() {
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <Skeleton className="block h-8 w-48" />
+          <Skeleton className="mt-1.5 block h-3.5 w-80 max-w-full" />
+        </div>
+        <Skeleton className="h-8 w-36 rounded-full" />
+      </div>
+
+      <div className="mb-8 rounded-card border border-border bg-card p-6 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-16 w-16 shrink-0 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="block h-5 w-44" />
+              <Skeleton className="block h-3.5 w-52" />
+              <Skeleton className="block h-3.5 w-32" />
+            </div>
+          </div>
+          <Skeleton className="h-8 w-24 rounded-full" />
+        </div>
+      </div>
+
+      <div className="mb-6 flex gap-3 border-b border-border/80 pb-3">
+        {[0, 1, 2, 3, 4].map((idx) => (
+          <Skeleton key={idx} className="h-6 w-28" />
+        ))}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-card border border-border bg-card p-5 shadow-card space-y-3">
+          <Skeleton className="block h-5 w-40" />
+          <Skeleton className="block h-4 w-full" />
+          <Skeleton className="block h-4 w-full" />
+          <Skeleton className="block h-4 w-5/6" />
+          <Skeleton className="block h-4 w-3/4" />
+        </div>
+        <div className="rounded-card border border-border bg-card p-5 shadow-card space-y-3">
+          <Skeleton className="block h-5 w-44" />
+          <Skeleton className="block h-4 w-full" />
+          <Skeleton className="block h-4 w-full" />
+          <Skeleton className="block h-4 w-5/6" />
+          <Skeleton className="block h-4 w-3/4" />
+        </div>
+      </div>
+    </main>
+  );
+}
+
 function ProfilePageContent() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
 
-  const { data: user, isLoading: loading } = useGetMeQuery();
-  const { data: usage } = useGetUsageQuery(undefined, { skip: !user });
-  const { data: workspaces = [] } = useGetWorkspacesQuery(undefined, { skip: !user });
+  const {
+    data: user,
+    isLoading: meLoading,
+    isFetching: meFetching,
+    isUninitialized: meUninitialized,
+  } = useGetMeQuery();
+  const loading = meLoading || meFetching || meUninitialized;
+  const {
+    data: usage,
+    isLoading: usageLoading,
+    isFetching: usageFetching,
+  } = useGetUsageQuery(undefined, { skip: !user });
+  const {
+    data: workspaces = [],
+    isLoading: workspacesLoading,
+    isFetching: workspacesFetching,
+  } = useGetWorkspacesQuery(undefined, { skip: !user });
   const [logout] = useLogoutMutation();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>(() => _resolveTab(tabParam));
@@ -676,12 +742,7 @@ function ProfilePageContent() {
   }
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-        <span className="ml-2 font-medium">Loading profile...</span>
-      </div>
-    );
+    return <ProfilePageSkeleton />;
   }
 
   if (!user) {
@@ -726,7 +787,7 @@ function ProfilePageContent() {
             Manage your credentials, security settings, privacy compliance, and resource usage.
           </p>
         </div>
-        {defaultWorkspaceId && (
+        {defaultWorkspaceId ? (
           <div className="flex items-center gap-2.5">
             <Link
               href={`/workspace/${encodeURIComponent(defaultWorkspaceId)}`}
@@ -736,7 +797,9 @@ function ProfilePageContent() {
               <ArrowRight className="size-3.5" />
             </Link>
           </div>
-        )}
+        ) : workspacesLoading || workspacesFetching ? (
+          <Skeleton className="h-8 w-36 rounded-full" />
+        ) : null}
       </div>
 
       {/* Main User Identity Banner */}
@@ -871,7 +934,13 @@ function ProfilePageContent() {
               <dl className="space-y-2.5 text-xs">
                 <div className="flex justify-between py-1 border-b border-border/50">
                   <dt className="text-muted">Active Workspaces</dt>
-                  <dd className="font-semibold text-text">{workspaces.length} configured</dd>
+                  <dd className="font-semibold text-text">
+                    {workspacesLoading || (workspacesFetching && workspaces.length === 0) ? (
+                      <Skeleton className="h-4 w-20" />
+                    ) : (
+                      `${workspaces.length} configured`
+                    )}
+                  </dd>
                 </div>
                 <div className="flex justify-between py-1 border-b border-border/50">
                   <dt className="text-muted">User Role</dt>
@@ -991,8 +1060,15 @@ function ProfilePageContent() {
                     </span>
                     <span className="font-semibold text-text">{m.label}</span>
                   </div>
-                  {!usage || !usageStats ? (
-                    <p className="mt-3 text-xs text-muted">Loading...</p>
+                  {!usage || !usageStats || usageLoading || usageFetching ? (
+                    <div className="mt-3 space-y-2.5">
+                      <Skeleton className="block h-8 w-full rounded" />
+                      <Skeleton className="block h-8 w-32 rounded" />
+                      {m.key === "credits" && (
+                        <Skeleton className="block h-1.5 w-full rounded-full" />
+                      )}
+                      <Skeleton className="block h-3 w-44 rounded" />
+                    </div>
                   ) : m.key === "credits" ? (
                     <>
                       <div className={`mt-3 ${m.text}`}>
@@ -1082,14 +1158,7 @@ function ProfilePageContent() {
 
 export default function ProfilePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[60vh] items-center justify-center text-sm text-muted">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-          <span className="ml-2 font-medium">Loading profile...</span>
-        </div>
-      }
-    >
+    <Suspense fallback={<ProfilePageSkeleton />}>
       <ProfilePageContent />
     </Suspense>
   );

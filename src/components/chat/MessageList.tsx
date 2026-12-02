@@ -18,12 +18,14 @@ import InvestigationTrail from "./InvestigationTrail";
 import MarkdownTable from "./MarkdownTable";
 import MessageActions from "./MessageActions";
 import { useFileViewer } from "@/components/files/FileViewerProvider";
+import Skeleton from "@/components/ui/Skeleton";
 import type { Components } from "react-markdown";
 
 const MARKDOWN_COMPONENTS: Components = { table: MarkdownTable };
 
 function ChartPreview({ chartId }: { chartId: string }) {
-  const { data: chart, isError } = useGetChartQuery(chartId);
+  const { data: chart, isError, isLoading, isFetching } = useGetChartQuery(chartId);
+  const chartLoading = !chart && (isLoading || isFetching);
 
   if (isError) {
     return (
@@ -38,7 +40,11 @@ function ChartPreview({ chartId }: { chartId: string }) {
       <div className="flex items-center justify-between border-b border-border px-3 py-2">
         <span className="flex items-center gap-1.5 truncate text-xs font-medium text-text">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-          <span className="truncate">{chart?.title || "Loading chart..."}</span>
+          {chartLoading ? (
+            <Skeleton className="h-3.5 w-36" />
+          ) : (
+            <span className="truncate">{chart?.title || "Chart"}</span>
+          )}
         </span>
         {chart && (
           <Link
@@ -60,27 +66,29 @@ function ChartPreview({ chartId }: { chartId: string }) {
 }
 
 function ReportThumb({ reportId }: { reportId: string }) {
-  const { data: report } = useGetReportQuery(reportId);
+  const { data: report, isLoading, isFetching } = useGetReportQuery(reportId);
+  const loading = !report && (isLoading || isFetching);
   return (
     <Link
       href={`/report/${reportId}`}
       className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-medium transition-colors hover:border-plum hover:bg-plum/10 hover:text-plum"
     >
       <span className="h-1.5 w-1.5 rounded-full bg-plum" />
-      {report?.title || "Loading..."}
+      {loading ? <Skeleton className="h-3.5 w-24" /> : report?.title || "Report"}
     </Link>
   );
 }
 
 function CsvFileChip({ reportId }: { reportId: string }) {
-  const { data: report } = useGetReportQuery(reportId);
+  const { data: report, isLoading, isFetching } = useGetReportQuery(reportId);
+  const loading = !report && (isLoading || isFetching);
   return (
     <Link
       href={`/report/${reportId}`}
       className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-medium transition-colors hover:border-teal hover:bg-teal/10 hover:text-teal"
     >
       <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
-      {report?.title || "Loading..."}
+      {loading ? <Skeleton className="h-3.5 w-24" /> : report?.title || "CSV file"}
     </Link>
   );
 }
@@ -104,7 +112,8 @@ function CsvFilesRow({ csvFileIds }: { csvFileIds: string[] }) {
 }
 
 function DashboardLinks({ workspaceId, dashboardIds }: { workspaceId: string; dashboardIds: string[] }) {
-  const { data: dashboards = [] } = useGetDashboardsQuery(workspaceId);
+  const { data: dashboards = [], isLoading, isFetching } = useGetDashboardsQuery(workspaceId);
+  const dashboardsLoading = isLoading || (isFetching && dashboards.length === 0);
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       {dashboardIds.map((id) => {
@@ -116,7 +125,13 @@ function DashboardLinks({ workspaceId, dashboardIds }: { workspaceId: string; da
             className="inline-flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft/40 px-3 py-1.5 text-xs font-medium text-accent-dark transition-colors hover:bg-accent-soft"
           >
             <LayoutDashboard className="h-3.5 w-3.5 shrink-0" />
-            {dashboard ? `Open live dashboard: ${dashboard.name}` : "Open live dashboard"}
+            {dashboard ? (
+              `Open live dashboard: ${dashboard.name}`
+            ) : dashboardsLoading ? (
+              <Skeleton className="h-3.5 w-40" />
+            ) : (
+              "Open live dashboard"
+            )}
           </Link>
         );
       })}
@@ -125,7 +140,8 @@ function DashboardLinks({ workspaceId, dashboardIds }: { workspaceId: string; da
 }
 
 function FilesUsedRow({ workspaceId, fileIds }: { workspaceId: string; fileIds: string[] }) {
-  const { data: files = [] } = useGetFilesQuery(workspaceId);
+  const { data: files = [], isLoading, isFetching } = useGetFilesQuery(workspaceId);
+  const filesLoading = isLoading || (isFetching && files.length === 0);
   const { openFile } = useFileViewer();
   if (fileIds.length === 0) return null;
 
@@ -136,6 +152,9 @@ function FilesUsedRow({ workspaceId, fileIds }: { workspaceId: string; fileIds: 
       {fileIds.map((id) => {
         const file = files.find((f) => f.id === id);
         if (!file) {
+          if (filesLoading) {
+            return <Skeleton key={id} className="h-5 w-24 rounded-full" />;
+          }
           return (
             <span key={id} className="rounded-full border border-border bg-bg px-2 py-0.5 font-medium text-muted">
               {id}

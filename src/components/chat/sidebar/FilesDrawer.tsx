@@ -28,6 +28,7 @@ import {
 import { useFileUploads } from "@/hooks/use-file-uploads";
 import { replacementAccept, useFileReplace, type ReplaceState } from "@/hooks/use-file-replace";
 import MoreMenu, { type MoreMenuItem } from "@/components/ui/MoreMenu";
+import Skeleton from "@/components/ui/Skeleton";
 import { useFileViewer } from "@/components/files/FileViewerProvider";
 import UploadModal from "../UploadModal";
 
@@ -432,7 +433,7 @@ export default function FilesDrawer({
   const [bulkRetrying, setBulkRetrying] = useState(false);
   const [bulkError, setBulkError] = useState<string | null>(null);
 
-  const { data: files = EMPTY_FILES } = useGetFilesQuery(workspaceId, {
+  const { data: files = EMPTY_FILES, isLoading: filesLoading } = useGetFilesQuery(workspaceId, {
     pollingInterval: poll ? 3000 : 0,
   });
   const [deleteFile] = useDeleteFileMutation();
@@ -607,9 +608,13 @@ export default function FilesDrawer({
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold tracking-tight text-text">Files & Data</span>
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
-            {files.length}
-          </span>
+          {filesLoading ? (
+            <Skeleton className="h-5 w-7 rounded-full" />
+          ) : (
+            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-dark">
+              {files.length}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -793,7 +798,13 @@ export default function FilesDrawer({
           </div>
         )}
 
-        {visibleFiles.length === 0 && uploads.length === 0 ? (
+        {filesLoading ? (
+          <div className="space-y-1.5">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <Skeleton key={idx} className="block h-14 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : visibleFiles.length === 0 && uploads.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center text-xs text-muted">
             {searchQuery ? (
               <p>No files matching &quot;{searchQuery}&quot;</p>

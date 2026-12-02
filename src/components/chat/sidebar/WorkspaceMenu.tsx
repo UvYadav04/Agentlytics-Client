@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Plus, X } from "lucide-react";
 import { useCreateWorkspaceMutation, useGetWorkspacesQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function WorkspaceMenu({
   selectedId,
@@ -19,7 +20,8 @@ export default function WorkspaceMenu({
   onClose: () => void;
   triggerRef: React.RefObject<HTMLElement>;
 }) {
-  const { data: workspaces = [] } = useGetWorkspacesQuery();
+  const { data: workspaces = [], isLoading, isFetching } = useGetWorkspacesQuery();
+  const workspacesLoading = isLoading || (isFetching && workspaces.length === 0);
   const [createWorkspace, { isLoading: creatingWorkspace }] = useCreateWorkspaceMutation();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
@@ -57,7 +59,7 @@ export default function WorkspaceMenu({
   return (
     <div
       ref={menuRef}
-      className="absolute left-16 top-3 z-50 w-72 rounded-2xl border border-border bg-card p-3 shadow-xl backdrop-blur animate-in fade-in zoom-in-95 duration-150"
+      className="absolute left-0 right-0 top-full z-50 mt-1.5 rounded-2xl border border-border bg-card p-2.5 shadow-xl backdrop-blur animate-in fade-in zoom-in-95 duration-150"
     >
       <div className="mb-2 flex items-center justify-between px-1">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted">
@@ -73,9 +75,11 @@ export default function WorkspaceMenu({
       </div>
 
       <div className="max-h-56 space-y-1 overflow-y-auto">
-        {workspaces.length === 0 && (
+        {workspacesLoading ? (
+          [0, 1, 2].map((idx) => <Skeleton key={idx} className="block h-11 w-full rounded-xl" />)
+        ) : workspaces.length === 0 ? (
           <p className="px-2 py-3 text-center text-xs text-muted">No workspaces yet.</p>
-        )}
+        ) : null}
         {workspaces.map((w) => {
           const isSelected = w.id === selectedId;
           const initial = w.name.slice(0, 1).toUpperCase();

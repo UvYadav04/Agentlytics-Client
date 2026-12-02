@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronsUpDown } from "lucide-react";
 import type { DatabaseConnection, Workspace } from "@/lib/types";
 import {
   useGetChatsQuery,
@@ -21,10 +22,12 @@ import MetricsDrawer from "./MetricsDrawer";
 import ReportsDrawer from "./ReportsDrawer";
 import SettingsDrawer from "./SettingsDrawer";
 import type { SidebarCounts, SidebarTab } from "./types";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function ChatSidebar({
   workspaceId,
   workspaces,
+  workspacesLoading = false,
   chatId,
   activeTab,
   drawerOpen,
@@ -37,6 +40,7 @@ export default function ChatSidebar({
 }: {
   workspaceId: string | null;
   workspaces: Workspace[];
+  workspacesLoading?: boolean;
   chatId: string | null;
   activeTab: SidebarTab;
   drawerOpen: boolean;
@@ -50,6 +54,9 @@ export default function ChatSidebar({
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false);
   const workspaceTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const activeWorkspace = workspaces.find((w) => w.id === workspaceId) ?? null;
+  const workspaceInitial = activeWorkspace?.name?.trim().slice(0, 1).toUpperCase() || "W";
 
   // Queries to power live counts on items
   const { data: chats = [] } = useGetChatsQuery(workspaceId ?? "", { skip: !workspaceId });
@@ -97,27 +104,9 @@ export default function ChatSidebar({
         activeTab={activeTab}
         drawerOpen={true}
         chatId={chatId}
-        workspaceId={workspaceId}
-        workspaces={workspaces}
-        workspaceMenuOpen={workspaceMenuOpen}
-        workspaceTriggerRef={workspaceTriggerRef}
         counts={counts}
         onToggleDrawer={() => {}}
-        onToggleWorkspaceMenu={() => setWorkspaceMenuOpen((v) => !v)}
-        onOpenCreateWorkspace={() => {
-          setWorkspaceMenuOpen(false);
-          setCreateWorkspaceOpen(true);
-        }}
         onSelectTab={handleSelectTab}
-      />
-
-      <WorkspaceMenu
-        selectedId={workspaceId}
-        onSelect={onSelectWorkspace}
-        onCreateNew={() => setCreateWorkspaceOpen(true)}
-        isOpen={workspaceMenuOpen}
-        onClose={() => setWorkspaceMenuOpen(false)}
-        triggerRef={workspaceTriggerRef}
       />
 
       {createWorkspaceOpen && (
@@ -129,8 +118,64 @@ export default function ChatSidebar({
 
       {/* 2. Secondary Sub-Drawer Panel (Non-collapsible) */}
       <aside className="relative flex h-full w-72 sm:w-80 shrink-0 flex-col border-r border-border bg-card shadow-sm">
+        {/* Workspace Select Bar */}
+        <div className="shrink-0 border-b border-border px-3 py-2.5">
+          <div className="relative w-full">
+            <button
+              ref={workspaceTriggerRef}
+              type="button"
+              onClick={() => setWorkspaceMenuOpen((v) => !v)}
+              aria-label="Switch workspace"
+              aria-expanded={workspaceMenuOpen}
+              aria-haspopup="menu"
+              className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left text-xs transition-colors ${
+                workspaceMenuOpen
+                  ? "border-accent bg-card ring-1 ring-accent"
+                  : "border-border bg-bg/70 hover:border-accent/50 hover:bg-card"
+              }`}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                {workspacesLoading && !activeWorkspace ? (
+                  <>
+                    <Skeleton className="h-6 w-6 shrink-0 rounded-lg" />
+                    <Skeleton className="h-3.5 w-28" />
+                  </>
+                ) : (
+                  <>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-accent text-[11px] font-bold text-white">
+                      {workspaceInitial}
+                    </span>
+                    <span className="truncate font-semibold text-text">
+                      {activeWorkspace
+                        ? activeWorkspace.name
+                        : workspaces.length === 0
+                          ? "No workspaces yet"
+                          : "Select workspace"}
+                    </span>
+                    {activeWorkspace?.is_default && (
+                      <span className="shrink-0 rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent-dark">
+                        Default
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              <ChevronsUpDown className="size-4 shrink-0 text-muted" />
+            </button>
+
+            <WorkspaceMenu
+              selectedId={workspaceId}
+              onSelect={onSelectWorkspace}
+              onCreateNew={() => setCreateWorkspaceOpen(true)}
+              isOpen={workspaceMenuOpen}
+              onClose={() => setWorkspaceMenuOpen(false)}
+              triggerRef={workspaceTriggerRef}
+            />
+          </div>
+        </div>
+
         {workspaceId ? (
-          <div className="flex h-full w-72 sm:w-80 flex-col">
+          <div className="flex min-h-0 w-full flex-1 flex-col">
             {activeTab === "chats" && (
               <ChatsDrawer
                 workspaceId={workspaceId}
@@ -178,7 +223,7 @@ export default function ChatSidebar({
             )}
           </div>
         ) : (
-          <div className="flex h-full w-72 sm:w-80 flex-col items-center justify-center p-4 text-center text-xs text-muted">
+          <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center p-4 text-center text-xs text-muted">
             <p>Please select or create a workspace to view content.</p>
           </div>
         )}

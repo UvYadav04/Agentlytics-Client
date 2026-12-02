@@ -8,6 +8,7 @@ import {
   useGetWorkspaceReportsQuery,
 } from "@/lib/api/apiSlice";
 import SidebarSection from "./SidebarSection";
+import Skeleton from "@/components/ui/Skeleton";
 
 export type RightSection = "dashboards" | "charts" | "reports" | "csv" | null;
 
@@ -20,9 +21,9 @@ export default function DashboardPanel({
   section: RightSection;
   onSectionChange: (section: RightSection) => void;
 }) {
-  const { data: charts = [] } = useGetWorkspaceChartsQuery(workspaceId);
-  const { data: dashboards = [] } = useGetDashboardsQuery(workspaceId);
-  const { data: allReports = [] } = useGetWorkspaceReportsQuery(workspaceId);
+  const { data: charts = [], isLoading: chartsLoading } = useGetWorkspaceChartsQuery(workspaceId);
+  const { data: dashboards = [], isLoading: dashboardsLoading } = useGetDashboardsQuery(workspaceId);
+  const { data: allReports = [], isLoading: reportsLoading } = useGetWorkspaceReportsQuery(workspaceId);
   const reports = allReports.filter((r) => r.format !== "csv");
   const csvFiles = allReports.filter((r) => r.format === "csv");
 
@@ -36,11 +37,13 @@ export default function DashboardPanel({
         onToggle={() => onSectionChange(section === "dashboards" ? null : "dashboards")}
       >
         <div className="max-h-56 space-y-1.5 overflow-y-auto">
-          {dashboards.length === 0 && (
+          {dashboardsLoading ? (
+            [0, 1, 2].map((idx) => <Skeleton key={idx} className="block h-8 w-full rounded-lg" />)
+          ) : dashboards.length === 0 ? (
             <p className="px-1 py-2 text-xs text-muted">
               Ask for a live dashboard on a connected database, e.g. &quot;revenue by region for the past 3 months&quot;.
             </p>
-          )}
+          ) : null}
           {dashboards.map((d) => (
             <Link
               key={d.id}
@@ -67,11 +70,13 @@ export default function DashboardPanel({
         onToggle={() => onSectionChange(section === "charts" ? null : "charts")}
       >
         <div className="max-h-[28rem] space-y-2 overflow-y-auto">
-          {charts.length === 0 && (
+          {chartsLoading ? (
+            [0, 1, 2].map((idx) => <Skeleton key={idx} className="block h-14 w-full rounded-card" />)
+          ) : charts.length === 0 ? (
             <p className="px-1 py-2 text-xs text-muted">
               Charts generated in this workspace will show up here.
             </p>
-          )}
+          ) : null}
           {charts.map((c) => (
             <Link
               key={c.id}
@@ -96,11 +101,13 @@ export default function DashboardPanel({
         onToggle={() => onSectionChange(section === "reports" ? null : "reports")}
       >
         <div className="max-h-56 space-y-1.5 overflow-y-auto">
-          {reports.length === 0 && (
+          {reportsLoading ? (
+            [0, 1, 2].map((idx) => <Skeleton key={idx} className="block h-8 w-full rounded-lg" />)
+          ) : reports.length === 0 ? (
             <p className="px-1 py-2 text-xs text-muted">
               Reports generated in this workspace will show up here.
             </p>
-          )}
+          ) : null}
           {reports.map((r) => (
             <Link
               key={r.id}
@@ -122,11 +129,13 @@ export default function DashboardPanel({
         onToggle={() => onSectionChange(section === "csv" ? null : "csv")}
       >
         <div className="max-h-56 space-y-1.5 overflow-y-auto">
-          {csvFiles.length === 0 && (
+          {reportsLoading ? (
+            [0, 1, 2].map((idx) => <Skeleton key={idx} className="block h-8 w-full rounded-lg" />)
+          ) : csvFiles.length === 0 ? (
             <p className="px-1 py-2 text-xs text-muted">
               CSV exports generated in this workspace will show up here.
             </p>
-          )}
+          ) : null}
           {csvFiles.map((r) => (
             <Link
               key={r.id}

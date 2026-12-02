@@ -27,6 +27,8 @@ import ChatLanding from "@/components/chat/ChatLanding";
 import EmptyChatComposer from "@/components/chat/EmptyChatComposer";
 import DashboardPanel, { type RightSection } from "@/components/chat/DashboardPanel";
 import FileViewerProvider from "@/components/files/FileViewerProvider";
+import Skeleton from "@/components/ui/Skeleton";
+import WorkspaceShellSkeleton, { ChatMessagesSkeleton } from "./WorkspaceShellSkeleton";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
   const data = (err as { data?: unknown } | undefined)?.data as { detail?: string } | undefined;
@@ -49,11 +51,18 @@ export default function WorkspaceShell() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const { data: user, isLoading: authLoading } = useGetMeQuery();
-  const { data: workspaces = EMPTY_WORKSPACES, isLoading: workspacesLoading } = useGetWorkspacesQuery(
-    undefined,
-    { skip: !user }
-  );
+  const {
+    data: user,
+    isLoading: meLoading,
+    isFetching: meFetching,
+    isUninitialized: meUninitialized,
+  } = useGetMeQuery();
+  const authLoading = meLoading || meFetching || meUninitialized;
+  const {
+    data: workspaces = EMPTY_WORKSPACES,
+    isLoading: workspacesLoading,
+    isFetching: workspacesFetching,
+  } = useGetWorkspacesQuery(undefined, { skip: !user });
 
   const [liveInvestigationId, setLiveInvestigationId] = useState<string | null>(null);
   const [limitMessage, setLimitMessage] = useState<string | null>(null);
@@ -123,15 +132,18 @@ export default function WorkspaceShell() {
     setSending(false);
   }, [chatId]);
 
-  const { data: chats = EMPTY_CHATS } = useGetChatsQuery(workspaceId ?? "", { skip: !workspaceId });
+  const { data: chats = EMPTY_CHATS, isLoading: chatsLoading } = useGetChatsQuery(workspaceId ?? "", {
+    skip: !workspaceId,
+  });
   const { data: databases = EMPTY_DATABASES } = useGetDatabasesQuery(workspaceId ?? "", { skip: !workspaceId });
   const hasConnectedDatabase = databases.some((d) => d.status === "connected") || databases.length > 0;
   const activeChatTitle = chats.find((c) => c.id === chatId)?.title;
 
-  const { data: chatMessages = EMPTY_MESSAGES, isLoading: messagesLoading } = useGetMessagesQuery(
-    chatId ?? "",
-    { skip: !chatId }
-  );
+  const {
+    data: chatMessages = EMPTY_MESSAGES,
+    isLoading: messagesLoading,
+    isFetching: messagesFetching,
+  } = useGetMessagesQuery(chatId ?? "", { skip: !chatId });
 
   useEffect(() => {
     if (!chatId) {
@@ -373,12 +385,7 @@ export default function WorkspaceShell() {
   }
 
   if (!mounted || authLoading) {
-    return (
-      <div className="flex h-[calc(100vh-57px)] items-center justify-center text-sm text-muted">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-        <span className="ml-2">Loading...</span>
-      </div>
-    );
+    return <WorkspaceShellSkeleton />;
   }
 
   if (!user) {
@@ -399,6 +406,7 @@ export default function WorkspaceShell() {
         <ChatSidebar
           workspaceId={workspaceId}
           workspaces={workspaces}
+          workspacesLoading={workspacesLoading || (workspacesFetching && workspaces.length === 0)}
           chatId={chatId}
           activeTab={activeTab}
           drawerOpen={true}
@@ -416,9 +424,13 @@ export default function WorkspaceShell() {
           {chatId && (
             <div className="flex h-11 shrink-0 items-center justify-between border-b border-border bg-card/40 px-4 backdrop-blur-sm">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="truncate text-xs font-semibold text-text">
-                  {activeChatTitle || "Chat Conversation"}
-                </span>
+                {chatsLoading && !activeChatTitle ? (
+                  <Skeleton className="h-4 w-40" />
+                ) : (
+                  <span className="truncate text-xs font-semibold text-text">
+                    {activeChatTitle || "Chat Conversation"}
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -429,11 +441,8 @@ export default function WorkspaceShell() {
             </div>
           )}
 
-          {chatId && messagesLoading && visibleMessages.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center text-sm text-muted">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-              <span className="ml-2">Loading...</span>
-            </div>
+          {chatId && (messagesLoading || (messagesFetching && visibleMessages.length === 0)) && visibleMessages.length === 0 ? (
+            <ChatMessagesSkeleton />
           ) : chatId && showEmptyComposer ? (
             <EmptyChatComposer
               submitting={sending}

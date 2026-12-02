@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Download, ExternalLink, FileSpreadsheet, FileText, FileType2, Loader2, Table2, X } from "lucide-react";
+import { Download, ExternalLink, FileSpreadsheet, FileText, FileType2, Table2, X } from "lucide-react";
 import { useGetFileDownloadUrlMutation, useGetFileViewQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 import PdfView from "./PdfView";
 import TableView, { ViewerMessage } from "./TableView";
 import TextView from "./TextView";
@@ -12,7 +13,8 @@ import { formatBytes, viewerErrorMessage } from "./viewerUtils";
 const TYPE_ICON = { csv: Table2, xlsx: FileSpreadsheet, pdf: FileText, txt: FileType2 } as const;
 
 export default function FileViewerModal({ fileId, onClose }: { fileId: string; onClose: () => void }) {
-  const { data: info, error, isLoading } = useGetFileViewQuery(fileId);
+  const { data: info, error, isLoading, isFetching } = useGetFileViewQuery(fileId);
+  const viewLoading = isLoading || (isFetching && !info);
   const [getDownloadUrl, { isLoading: downloading }] = useGetFileDownloadUrlMutation();
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -55,11 +57,15 @@ export default function FileViewerModal({ fileId, onClose }: { fileId: string; o
   const onUnavailable = canDownload ? download : undefined;
 
   let body;
-  if (isLoading) {
+  if (viewLoading) {
     body = (
-      <div className="flex h-full items-center justify-center text-sm text-muted">
-        <Loader2 className="mr-2 size-4 animate-spin" />
-        Opening file...
+      <div className="flex h-full flex-col gap-3 p-6">
+        <Skeleton className="block h-8 w-full rounded-lg" />
+        <Skeleton className="block h-8 w-full rounded-lg" />
+        <Skeleton className="block h-8 w-11/12 rounded-lg" />
+        <Skeleton className="block h-8 w-full rounded-lg" />
+        <Skeleton className="block h-8 w-5/6 rounded-lg" />
+        <Skeleton className="block h-8 w-full rounded-lg" />
       </div>
     );
   } else if (error || !info) {
@@ -92,14 +98,23 @@ export default function FileViewerModal({ fileId, onClose }: { fileId: string; o
             <Icon className="size-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="file-viewer-title" className="truncate text-sm font-semibold">
-              {info?.filename ?? "Loading..."}
-            </h2>
-            <p className="text-[11px] text-muted">
-              {info
-                ? `${info.file_type.toUpperCase()}${info.size_bytes ? ` · ${formatBytes(info.size_bytes)}` : ""} · View only`
-                : ""}
-            </p>
+            {viewLoading ? (
+              <div className="space-y-1.5">
+                <Skeleton className="block h-4 w-48" />
+                <Skeleton className="block h-3 w-28" />
+              </div>
+            ) : (
+              <>
+                <h2 id="file-viewer-title" className="truncate text-sm font-semibold">
+                  {info?.filename ?? "File"}
+                </h2>
+                <p className="text-[11px] text-muted">
+                  {info
+                    ? `${info.file_type.toUpperCase()}${info.size_bytes ? ` · ${formatBytes(info.size_bytes)}` : ""} · View only`
+                    : ""}
+                </p>
+              </>
+            )}
           </div>
           {downloadError && <span className="hidden text-[11px] text-rust sm:inline">{downloadError}</span>}
           {info?.kind === "pdf" && info.url && (

@@ -17,6 +17,7 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import AutoHeightIframe from "@/components/AutoHeightIframe";
 import LiveDashboardView from "@/components/dashboard/LiveDashboardView";
 import ShareDashboardModal from "@/components/dashboard/ShareDashboardModal";
+import Skeleton from "@/components/ui/Skeleton";
 
 const SOURCE_LABELS: Record<string, string> = { postgresql: "PostgreSQL", mongodb: "MongoDB", parquet: "Files" };
 
@@ -133,20 +134,46 @@ function LiveOwnerDashboard({ dashboard }: { dashboard: DashboardDetail }) {
   );
 }
 
+function DashboardPageSkeleton() {
+  return (
+    <main className="mx-auto max-w-7xl px-6 py-8">
+      <Skeleton className="mb-4 block h-5 w-28" />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Skeleton className="h-7 w-64 max-w-full" />
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-8 w-20 rounded-full" />
+          <Skeleton className="h-8 w-20 rounded-full" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {[0, 1, 2, 3].map((idx) => (
+          <div key={idx} className="rounded-card border border-border bg-card p-5 shadow-card">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="h-6 w-16 rounded-full" />
+            </div>
+            <Skeleton className="block h-[290px] w-full rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
 export default function DashboardDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const authReady = useRequireAuth();
   const [sharing, setSharing] = useState(false);
-  const { data: dashboard, isError, isLoading } = useGetDashboardQuery(params.id, { skip: !authReady });
+  const { data: dashboard, isError, isLoading, isFetching } = useGetDashboardQuery(params.id, { skip: !authReady });
   const { data: files = [] } = useGetFilesQuery(dashboard?.workspace_id ?? "", {
     skip: !dashboard?.workspace_id,
   });
   const [refresh, { isLoading: isRefreshing }] = useRefreshDashboardMutation();
 
-  if (!authReady) return <div className="p-10 text-center text-muted">Loading...</div>;
+  if (!authReady) return <DashboardPageSkeleton />;
   if (isError) return <div className="p-10 text-center text-rust">Failed to load dashboard</div>;
-  if (isLoading || !dashboard) return <div className="p-10 text-center text-muted">Loading...</div>;
+  if (isLoading || (isFetching && !dashboard) || !dashboard) return <DashboardPageSkeleton />;
 
   if (dashboard.source !== "parquet") return <LiveOwnerDashboard dashboard={dashboard} />;
 

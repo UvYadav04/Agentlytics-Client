@@ -3,10 +3,26 @@
 import Link from "next/link";
 import { ArrowLeft, Coins, CreditCard, Sparkles } from "lucide-react";
 import { useGetMeQuery, useGetUsageQuery } from "@/lib/api/apiSlice";
+import Skeleton from "@/components/ui/Skeleton";
 
 export default function AddCreditsPage() {
-  const { data: user } = useGetMeQuery();
-  const { data: usage } = useGetUsageQuery(undefined, { skip: !user });
+  const {
+    data: user,
+    isLoading: userLoading,
+    isFetching: userFetching,
+    isUninitialized: userUninitialized,
+  } = useGetMeQuery();
+  const {
+    data: usage,
+    isLoading: usageLoading,
+    isFetching: usageFetching,
+  } = useGetUsageQuery(undefined, { skip: !user });
+
+  const loadingBalance =
+    userLoading ||
+    userFetching ||
+    userUninitialized ||
+    Boolean(user && (usageLoading || usageFetching));
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
@@ -37,14 +53,16 @@ export default function AddCreditsPage() {
           Self-serve credit top-ups and billing checkout are currently being finalized and will be available soon.
         </p>
 
-        {usage && (
+        {loadingBalance ? (
+          <Skeleton className="mx-auto mt-6 h-[34px] w-60 rounded-full" />
+        ) : usage ? (
           <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-bg px-4 py-2 text-xs font-semibold text-text">
             <Coins className="h-4 w-4 text-accent-dark" />
             <span>
               Current Balance: ${(usage.credits_remaining_usd ?? 0).toFixed(2)} remaining
             </span>
           </div>
-        )}
+        ) : null}
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link

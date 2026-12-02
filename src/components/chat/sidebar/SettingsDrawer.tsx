@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, MoreVertical, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import MoreMenu, { type MoreMenuItem } from "@/components/ui/MoreMenu";
+import Skeleton from "@/components/ui/Skeleton";
 import {
   useCreateWorkspaceMutation,
   useDeleteWorkspaceMutation,
@@ -25,7 +26,8 @@ export default function SettingsDrawer({
   onSelect: (id: string) => void;
   onClose?: () => void;
 }) {
-  const { data: workspaces = [] } = useGetWorkspacesQuery();
+  const { data: workspaces = [], isLoading, isFetching } = useGetWorkspacesQuery();
+  const workspacesLoading = isLoading || (isFetching && workspaces.length === 0);
   const [createWorkspace, { isLoading: creatingWorkspace }] = useCreateWorkspaceMutation();
   const [renameWorkspace] = useRenameWorkspaceMutation();
   const [setDefaultWorkspace, { isLoading: settingDefault }] = useSetDefaultWorkspaceMutation();
@@ -119,11 +121,13 @@ export default function SettingsDrawer({
         <div>
           <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted">
             <span>SWITCH WORKSPACE</span>
-            <span>{workspaces.length}</span>
+            {workspacesLoading ? <Skeleton className="h-3.5 w-5" /> : <span>{workspaces.length}</span>}
           </div>
 
           <div className="space-y-1.5">
-            {workspaces.map((w: Workspace, index: number) => {
+            {workspacesLoading &&
+              [0, 1, 2].map((idx) => <Skeleton key={idx} className="block h-12 w-full rounded-xl" />)}
+            {!workspacesLoading && workspaces.map((w: Workspace, index: number) => {
               const isSelected = w.id === selectedId;
               const isDefault = Boolean(w.is_default || (!hasExplicitDefault && index === 0));
               const isEditing = editingId === w.id;
