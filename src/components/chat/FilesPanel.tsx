@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Download, Eye, Pencil, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { AlertTriangle, Download, ExternalLink, Eye, Pencil, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 import type { FileItem } from "@/lib/types";
 import {
   useDeleteFileMutation,
   useGetFileDownloadUrlMutation,
   useGetFilesQuery,
+  useRefreshGoogleSheetMutation,
   useRenameFileMutation,
   useRetryFileMutation,
 } from "@/lib/api/apiSlice";
@@ -98,9 +99,13 @@ function FileRow({
   const [renameFile, { isLoading: renamingBusy }] = useRenameFileMutation();
   const [deleteFile, { isLoading: deleting }] = useDeleteFileMutation();
   const [retryFile] = useRetryFileMutation();
+  const [refreshSheet, { isLoading: refreshingSheet }] = useRefreshGoogleSheetMutation();
   const [getDownloadUrl] = useGetFileDownloadUrlMutation();
 
-  const busy = PROCESSING_STATUSES.has(file.status) || !!replaceState;
+  const isGoogleSheet = file.source_type === "google_sheet";
+  const isSyncing = isGoogleSheet && (file.sync_status === "syncing" || refreshingSheet) && file.status !== "processing";
+  const syncFailed = isGoogleSheet && file.sync_status === "failed" && !replaceState;
+  const busy = PROCESSING_STATUSES.has(file.status) || isSyncing || !!replaceState;
   const showPageProgress = file.status === "processing" && !!file.pages_total && !replaceState;
   const statusLabel = replaceState
     ? replaceState.status === "error"
@@ -108,14 +113,18 @@ function FileRow({
       : replaceState.status === "confirming"
         ? "Processing"
         : `Replacing ${replaceState.progress}%`
-    : showPageProgress
-      ? `${file.pages_done ?? 0}/${file.pages_total} pages`
-      : STATUS_LABEL[file.status];
+    : isSyncing
+      ? "Syncing"
+      : showPageProgress
+        ? `${file.pages_done ?? 0}/${file.pages_total} pages`
+        : STATUS_LABEL[file.status];
   const statusColor = replaceState
     ? replaceState.status === "error"
       ? STATUS_COLOR.failed
       : STATUS_COLOR.processing
-    : STATUS_COLOR[file.status];
+    : isSyncing
+      ? STATUS_COLOR.processing
+      : STATUS_COLOR[file.status];
   const progressPct = showPageProgress
     ? Math.min(100, Math.round(((file.pages_done ?? 0) / (file.pages_total || 1)) * 100))
     : 0;
@@ -171,6 +180,15 @@ function FileRow({
     }
   }
 
+  async function refreshGoogleSheet() {
+    setRowError(null);
+    try {
+      await refreshSheet({ fileId: file.id, workspaceId }).unwrap();
+    } catch (err) {
+      setRowError(errorMessage(err, "Couldn't refresh this Google Sheet."));
+    }
+  }
+
   async function remove() {
     try {
       await deleteFile({ fileId: file.id, workspaceId }).unwrap();
@@ -193,18 +211,40 @@ function FileRow({
     viewItem,
     "separator",
     { key: "rename", label: "Rename", icon: Pencil, onSelect: startRename, disabled: busy },
-    {
-      key: "replace",
-      label: "Replace file...",
-      icon: RefreshCw,
-      onSelect: () => {
-        setRowError(null);
-        onDismissReplace();
-        inputRef.current?.click();
-      },
-      disabled: busy,
-      hint: "Upload a new version - charts and dashboards keep using this file",
-    },
+    ...(isGoogleSheet
+      ? [
+          {
+            key: "refresh-sheet",
+            label: isSyncing ? "Syncing..." : "Sync now",
+            icon: RefreshCw,
+            onSelect: refreshGoogleSheet,
+            disabled: busy,
+          } as MoreMenuItem,
+          ...(file.source_url
+            ? [
+                {
+                  key: "open-sheet",
+                  label: "Open in Sheets",
+                  icon: ExternalLink,
+                  onSelect: () => window.open(file.source_url!, "_blank", "noopener,noreferrer"),
+                } as MoreMenuItem,
+              ]
+            : []),
+        ]
+      : [
+          {
+            key: "replace",
+            label: "Replace file...",
+            icon: RefreshCw,
+            onSelect: () => {
+              setRowError(null);
+              onDismissReplace();
+              inputRef.current?.click();
+            },
+            disabled: busy,
+            hint: "Upload a new version - charts and dashboards keep using this file",
+          } as MoreMenuItem,
+        ]),
     {
       key: "download",
       label: "Download original",
@@ -323,9 +363,9 @@ function FileRow({
         <p className="ml-3.5 mt-1 text-[10px] leading-snug text-accent-dark">{file.warning}</p>
       )}
 
-      {(rowError || replaceState?.error) && (
+      {(rowError || replaceState?.error || (syncFailed && file.sync_error)) && (
         <p className="ml-3.5 mt-1 flex items-start justify-between gap-2 text-[10px] leading-snug text-rust">
-          <span>{rowError || replaceState?.error}</span>
+          <span>{rowError || replaceState?.error || `Sync failed: ${file.sync_error}`}</span>
           <button
             type="button"
             onClick={() => {
@@ -392,7 +432,10 @@ export default function FilesPanel({
   const { replaceStates, startReplace, abortReplace, dismissReplace } = useFileReplace(workspaceId);
 
   useEffect(() => {
-    setPoll(files.some((f) => PROCESSING_STATUSES.has(f.status)) || Object.keys(replaceStates).length > 0);
+    setPoll(
+      files.some((f) => PROCESSING_STATUSES.has(f.status) || f.sync_status === "syncing") ||
+        Object.keys(replaceStates).length > 0
+    );
   }, [files, replaceStates]);
 
   const activeUploadFileIds = new Set(
@@ -512,7 +555,11 @@ export default function FilesPanel({
       </SidebarSection>
 
       {showUpload && (
-        <UploadModal onClose={() => setShowUpload(false)} onConfirm={(fs) => startUploads(fs)} />
+        <UploadModal
+          workspaceId={workspaceId}
+          onClose={() => setShowUpload(false)}
+          onConfirm={(fs) => startUploads(fs)}
+        />
       )}
     </>
   );

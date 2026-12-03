@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   Download,
+  ExternalLink,
   Eye,
+  FileJson,
   FileSpreadsheet,
   FileText,
   Minus,
@@ -22,6 +24,7 @@ import {
   useDeleteFileMutation,
   useGetFileDownloadUrlMutation,
   useGetFilesQuery,
+  useRefreshGoogleSheetMutation,
   useRenameFileMutation,
   useRetryFileMutation,
 } from "@/lib/api/apiSlice";
@@ -77,6 +80,21 @@ function formatBytes(bytes: number) {
   return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
+function formatSyncAgo(iso: string) {
+  const seconds = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (seconds < 60) return "just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+function errorMessage(err: unknown, fallback: string) {
+  const data = (err as { data?: { detail?: unknown } } | undefined)?.data;
+  return typeof data?.detail === "string" ? data.detail : fallback;
+}
+
 function splitName(filename: string) {
   const dot = filename.lastIndexOf(".");
   return dot > 0 ? { stem: filename.slice(0, dot), ext: filename.slice(dot) } : { stem: filename, ext: "" };
@@ -115,12 +133,22 @@ function FileRow({
   const [renameFile, { isLoading: renamingBusy }] = useRenameFileMutation();
   const [deleteFile, { isLoading: deleting }] = useDeleteFileMutation();
   const [retryFile, { isLoading: retrying }] = useRetryFileMutation();
+  const [refreshSheet, { isLoading: refreshingSheet }] = useRefreshGoogleSheetMutation();
   const [getDownloadUrl] = useGetFileDownloadUrlMutation();
 
-  const busy = PROCESSING_STATUSES.has(file.status) || !!replaceState;
+  const isGoogleSheet = file.source_type === "google_sheet";
+  const isSyncing = isGoogleSheet && (file.sync_status === "syncing" || refreshingSheet) && file.status !== "processing";
+  const syncFailed = isGoogleSheet && file.sync_status === "failed" && !replaceState;
+  const busy = PROCESSING_STATUSES.has(file.status) || isSyncing || !!replaceState;
   const isFailed = file.status === "failed" && !replaceState;
-  const isSheet = file.filename.endsWith(".csv") || file.filename.endsWith(".xlsx") || file.filename.endsWith(".xls");
-  const FileIcon = isSheet ? FileSpreadsheet : FileText;
+  const isJson = file.file_type === "json" || file.filename.toLowerCase().endsWith(".json");
+  const isSheet =
+    file.file_type === "csv" ||
+    file.file_type === "xlsx" ||
+    file.filename.endsWith(".csv") ||
+    file.filename.endsWith(".xlsx") ||
+    file.filename.endsWith(".xls");
+  const FileIcon = isJson ? FileJson : isSheet ? FileSpreadsheet : FileText;
 
   const showPageProgress = file.status === "processing" && !!file.pages_total && !replaceState;
   const statusLabel = replaceState
@@ -129,14 +157,18 @@ function FileRow({
       : replaceState.status === "confirming"
         ? "Processing"
         : `Replacing ${replaceState.progress}%`
-    : showPageProgress
-      ? `${file.pages_done ?? 0}/${file.pages_total} pages`
-      : STATUS_LABEL[file.status];
+    : isSyncing
+      ? "Syncing"
+      : showPageProgress
+        ? `${file.pages_done ?? 0}/${file.pages_total} pages`
+        : STATUS_LABEL[file.status];
   const statusColor = replaceState
     ? replaceState.status === "error"
       ? STATUS_COLOR.failed
       : STATUS_COLOR.processing
-    : STATUS_COLOR[file.status];
+    : isSyncing
+      ? STATUS_COLOR.processing
+      : STATUS_COLOR[file.status];
 
   useEffect(() => {
     if (renaming) {
@@ -189,10 +221,32 @@ function FileRow({
     }
   }
 
+  async function refreshGoogleSheet() {
+    setRowError(null);
+    try {
+      await refreshSheet({ fileId: file.id, workspaceId }).unwrap();
+    } catch (err) {
+      setRowError(errorMessage(err, "Couldn't refresh this Google Sheet."));
+    }
+  }
+
   const viewable = !replaceState && file.status !== "pending_upload" && file.status !== "cancelled";
 
   const menuItems: MoreMenuItem[] = isFailed
     ? [
+        ...(isGoogleSheet && file.source_url
+          ? [
+              {
+                key: "open-sheet",
+                label: "Open in Sheets",
+                icon: ExternalLink,
+                onSelect: () => {
+                  onActionStart();
+                  window.open(file.source_url!, "_blank", "noopener,noreferrer");
+                },
+              } as MoreMenuItem,
+            ]
+          : []),
         {
           key: "retry",
           label: "Retry",
@@ -226,6 +280,33 @@ function FileRow({
           },
           disabled: !viewable,
         },
+        ...(isGoogleSheet
+          ? [
+              {
+                key: "refresh-sheet",
+                label: isSyncing ? "Syncing..." : "Sync now",
+                icon: RefreshCw,
+                disabled: busy,
+                onSelect: () => {
+                  onActionStart();
+                  refreshGoogleSheet();
+                },
+              } as MoreMenuItem,
+              ...(file.source_url
+                ? [
+                    {
+                      key: "open-sheet",
+                      label: "Open in Sheets",
+                      icon: ExternalLink,
+                      onSelect: () => {
+                        onActionStart();
+                        window.open(file.source_url!, "_blank", "noopener,noreferrer");
+                      },
+                    } as MoreMenuItem,
+                  ]
+                : []),
+            ]
+          : []),
         {
           key: "download",
           label: "Download",
@@ -236,18 +317,22 @@ function FileRow({
           },
           disabled: file.status === "pending_upload" || file.status === "cancelled",
         },
-        {
-          key: "replace",
-          label: "Replace",
-          icon: RotateCcw,
-          disabled: busy,
-          onSelect: () => {
-            onActionStart();
-            setRowError(null);
-            onDismissReplace();
-            inputRef.current?.click();
-          },
-        },
+        ...(!isGoogleSheet
+          ? [
+              {
+                key: "replace",
+                label: "Replace",
+                icon: RotateCcw,
+                disabled: busy,
+                onSelect: () => {
+                  onActionStart();
+                  setRowError(null);
+                  onDismissReplace();
+                  inputRef.current?.click();
+                },
+              } as MoreMenuItem,
+            ]
+          : []),
         {
           key: "rename",
           label: "Rename",
@@ -330,17 +415,51 @@ function FileRow({
                 {file.filename}
               </div>
             )}
-            <div className="mt-1 flex items-center gap-1.5 text-[10px] text-muted">
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
               <span>{formatBytes(file.size_bytes ?? 0)}</span>
               <span>·</span>
               <span className={`rounded px-1.5 py-0.2 font-medium ${statusColor}`}>
                 {statusLabel}
               </span>
+              {isGoogleSheet && (
+                <>
+                  <span>·</span>
+                  <span
+                    className="rounded bg-teal/15 px-1.5 py-0.2 font-medium text-teal"
+                    title={
+                      file.last_synced_at
+                        ? `Google Sheet · Synced ${formatSyncAgo(file.last_synced_at)}`
+                        : "Connected Google Sheet"
+                    }
+                  >
+                    Sheet
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
+          {isGoogleSheet && !isFailed && file.status !== "pending_upload" && file.status !== "cancelled" && (
+            <button
+              type="button"
+              onClick={() => {
+                onActionStart();
+                refreshGoogleSheet();
+              }}
+              disabled={busy}
+              title={
+                file.last_synced_at
+                  ? `Sync Google Sheet (last synced ${formatSyncAgo(file.last_synced_at)})`
+                  : "Sync Google Sheet"
+              }
+              aria-label="Sync Google Sheet"
+              className="rounded p-1 text-muted hover:bg-bg hover:text-text disabled:opacity-50"
+            >
+              <RefreshCw className={`size-3.5 ${isSyncing ? "animate-spin text-gold" : ""}`} />
+            </button>
+          )}
           {file.status === "ready" && !replaceState && (
             <button
               type="button"
@@ -374,7 +493,11 @@ function FileRow({
         </div>
       </div>
 
-      {rowError && <p className="mt-1 text-[10px] text-rust">{rowError}</p>}
+      {(rowError || (syncFailed && file.sync_error)) && (
+        <p className="mt-1 text-[10px] leading-snug text-rust">
+          {rowError || `Sync failed: ${file.sync_error}`}
+        </p>
+      )}
 
       {confirmingDelete && (
         <div className="mt-2 flex items-center justify-between rounded-lg bg-rust/10 border border-rust/20 p-2 text-xs text-rust">
@@ -423,7 +546,7 @@ export default function FilesDrawer({
   workspaceId: string;
   onClose?: () => void;
 }) {
-  const [showUpload, setShowUpload] = useState(false);
+  const [uploadTab, setUploadTab] = useState<"upload" | "google-sheet" | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("date");
   const [poll, setPoll] = useState(true);
@@ -452,7 +575,10 @@ export default function FilesDrawer({
   }, [workspaceId]);
 
   useEffect(() => {
-    setPoll(files.some((f) => PROCESSING_STATUSES.has(f.status)) || Object.keys(replaceStates).length > 0);
+    setPoll(
+      files.some((f) => PROCESSING_STATUSES.has(f.status) || f.sync_status === "syncing") ||
+        Object.keys(replaceStates).length > 0
+    );
   }, [files, replaceStates]);
 
   const activeUploadFileIds = useMemo(
@@ -618,9 +744,23 @@ export default function FilesDrawer({
         </div>
         <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={() => {
               clearSelection();
-              setShowUpload(true);
+              setUploadTab("google-sheet");
+            }}
+            title="Connect Google Sheet"
+            aria-label="Connect Google Sheet"
+            className="flex h-7 items-center gap-1 rounded-lg border border-border bg-bg px-2 text-xs font-medium text-text transition-colors hover:border-accent hover:text-accent-dark"
+          >
+            <FileSpreadsheet className="size-3.5" />
+            <span className="hidden sm:inline">Sheet</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              clearSelection();
+              setUploadTab("upload");
             }}
             aria-label="Upload files"
             className="flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark"
@@ -812,15 +952,26 @@ export default function FilesDrawer({
               <>
                 <p className="font-medium text-text">No files uploaded</p>
                 <p className="mt-1 text-[11px] text-muted">
-                  Upload CSV spreadsheets, PDF tables, or text reports to analyze.
+                  Upload CSV, Excel, JSON, PDF, or text files — or connect a Google Sheet.
                 </p>
-                <button
-                  onClick={() => setShowUpload(true)}
-                  className="mt-3 flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-accent-dark"
-                >
-                  <Plus className="size-3.5" />
-                  <span>Upload File</span>
-                </button>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setUploadTab("upload")}
+                    className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-accent-dark"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>Upload File</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadTab("google-sheet")}
+                    className="flex items-center gap-1.5 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-semibold text-text transition-colors hover:border-accent hover:text-accent-dark"
+                  >
+                    <FileSpreadsheet className="size-3.5" />
+                    <span>Google Sheet</span>
+                  </button>
+                </div>
               </>
             )}
           </div>
@@ -845,9 +996,11 @@ export default function FilesDrawer({
         )}
       </div>
 
-      {showUpload && (
+      {uploadTab && (
         <UploadModal
-          onClose={() => setShowUpload(false)}
+          workspaceId={workspaceId}
+          initialTab={uploadTab}
+          onClose={() => setUploadTab(null)}
           onConfirm={(fs) => startUploads(fs)}
         />
       )}

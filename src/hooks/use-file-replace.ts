@@ -32,6 +32,9 @@ export function replacementError(current: FileItem, next: File): string | null {
   if (DOCUMENTS.has(current.file_type) && !DOCUMENTS.has(ext)) {
     return "Choose a .pdf or .txt file.";
   }
+  if (current.file_type === "json" && ext !== "json") {
+    return "Choose a .json file.";
+  }
   return null;
 }
 

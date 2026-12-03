@@ -37,12 +37,16 @@ function DataSourceRow({
   workspaceId,
   fileId,
   filename,
+  isGoogleSheet,
+  syncStatus,
   otherFiles,
 }: {
   dashboardId: string;
   workspaceId: string;
   fileId: string;
   filename: string;
+  isGoogleSheet?: boolean;
+  syncStatus?: string | null;
   otherFiles: { id: string; filename: string }[];
 }) {
   const [relink, { isLoading }] = useRelinkDashboardFileMutation();
@@ -50,9 +54,16 @@ function DataSourceRow({
 
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-bg/60 px-2.5 py-1.5 text-xs">
-      <span className="truncate" title={filename}>
-        {filename}
-      </span>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="truncate" title={filename}>
+          {filename}
+        </span>
+        {isGoogleSheet && (
+          <span className="shrink-0 rounded bg-teal/15 px-1.5 py-0.5 text-[10px] font-medium text-teal">
+            {syncStatus === "syncing" ? "Syncing..." : "Google Sheet"}
+          </span>
+        )}
+      </div>
       {picking ? (
         <select
           autoFocus
@@ -231,16 +242,21 @@ export default function DashboardDetailPage() {
         <div className="mb-6 rounded-card border border-border bg-card p-4 shadow-card">
           <h2 className="mb-2 text-xs font-semibold text-muted">Data sources</h2>
           <div className="space-y-1.5">
-            {dashboard.file_ids.map((fileId) => (
-              <DataSourceRow
-                key={fileId}
-                dashboardId={dashboard.id}
-                workspaceId={dashboard.workspace_id}
-                fileId={fileId}
-                filename={filesById.get(fileId)?.filename ?? fileId}
-                otherFiles={readyFiles.filter((f) => f.id !== fileId)}
-              />
-            ))}
+            {dashboard.file_ids.map((fileId) => {
+              const sourceFile = filesById.get(fileId);
+              return (
+                <DataSourceRow
+                  key={fileId}
+                  dashboardId={dashboard.id}
+                  workspaceId={dashboard.workspace_id}
+                  fileId={fileId}
+                  filename={sourceFile?.filename ?? fileId}
+                  isGoogleSheet={sourceFile?.source_type === "google_sheet"}
+                  syncStatus={sourceFile?.sync_status}
+                  otherFiles={readyFiles.filter((f) => f.id !== fileId)}
+                />
+              );
+            })}
           </div>
         </div>
       )}

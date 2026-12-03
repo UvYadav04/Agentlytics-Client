@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Download, ExternalLink, FileSpreadsheet, FileText, FileType2, Table2, X } from "lucide-react";
+import { Download, ExternalLink, FileJson, FileSpreadsheet, FileText, FileType2, Table2, X } from "lucide-react";
 import { useGetFileDownloadUrlMutation, useGetFileViewQuery } from "@/lib/api/apiSlice";
 import Skeleton from "@/components/ui/Skeleton";
 import PdfView from "./PdfView";
@@ -10,7 +10,7 @@ import TableView, { ViewerMessage } from "./TableView";
 import TextView from "./TextView";
 import { formatBytes, viewerErrorMessage } from "./viewerUtils";
 
-const TYPE_ICON = { csv: Table2, xlsx: FileSpreadsheet, pdf: FileText, txt: FileType2 } as const;
+const TYPE_ICON = { csv: Table2, xlsx: FileSpreadsheet, json: FileJson, pdf: FileText, txt: FileType2 } as const;
 
 export default function FileViewerModal({ fileId, onClose }: { fileId: string; onClose: () => void }) {
   const { data: info, error, isLoading, isFetching } = useGetFileViewQuery(fileId);

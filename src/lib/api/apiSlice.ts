@@ -224,6 +224,26 @@ export const api = createApi({
         { type: "File", id: `LIST-${arg.workspaceId}` },
       ],
     }),
+    connectGoogleSheet: builder.mutation<
+      FileItem,
+      { workspaceId: string; url: string; filename?: string | null }
+    >({
+      query: ({ workspaceId, url, filename }) => ({
+        url: `/workspaces/${workspaceId}/files/google-sheet`,
+        method: "POST",
+        body: { url, ...(filename?.trim() ? { filename: filename.trim() } : {}) },
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: "File", id: `LIST-${arg.workspaceId}` },
+      ],
+    }),
+    refreshGoogleSheet: builder.mutation<FileItem, { fileId: string; workspaceId: string }>({
+      query: ({ fileId }) => ({ url: `/files/${fileId}/refresh`, method: "POST" }),
+      invalidatesTags: (result, error, arg) => [
+        { type: "File", id: arg.fileId },
+        { type: "File", id: `LIST-${arg.workspaceId}` },
+      ],
+    }),
     confirmUpload: builder.mutation<FileItem, { fileId: string; workspaceId: string }>({
       query: ({ fileId }) => ({ url: `/files/${fileId}/confirm`, method: "POST" }),
       invalidatesTags: (result, error, arg) => [
@@ -633,6 +653,8 @@ export const {
   useGetWorkspaceReportsQuery,
   useGetFilesQuery,
   usePresignUploadMutation,
+  useConnectGoogleSheetMutation,
+  useRefreshGoogleSheetMutation,
   useConfirmUploadMutation,
   useCancelUploadMutation,
   useFailUploadMutation,

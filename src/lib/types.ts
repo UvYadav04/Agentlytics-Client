@@ -22,6 +22,10 @@ export type FileStatus =
   | "failed"
   | "cancelled";
 
+export type FileSourceType = "upload" | "google_sheet";
+
+export type FileSyncStatus = "idle" | "syncing" | "failed";
+
 export type FileItem = {
   id: string;
   workspace_id: string;
@@ -35,6 +39,11 @@ export type FileItem = {
   page_count: number | null;
   pages_done: number | null;
   pages_total: number | null;
+  source_url?: string | null;
+  source_type?: FileSourceType | null;
+  last_synced_at?: string | null;
+  sync_status?: FileSyncStatus | null;
+  sync_error?: string | null;
   warning?: string | null;
   replacing?: boolean;
 };
