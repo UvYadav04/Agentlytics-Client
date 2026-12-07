@@ -136,7 +136,13 @@ export const api = createApi({
     }),
     logout: builder.mutation<{ ok: boolean }, void>({
       query: () => ({ url: "/auth/logout", method: "POST" }),
-      invalidatesTags: ["User"],
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+        } finally {
+          dispatch(api.util.resetApiState());
+        }
+      },
     }),
 
     getWorkspaces: builder.query<Workspace[], void>({

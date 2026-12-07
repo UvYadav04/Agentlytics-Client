@@ -53,7 +53,7 @@ export default function PrimaryCTA({
       <Link href="/get-started" className={`${BASE_CLASS} ${className}`}>
         {guestLabel}
       </Link>
-      <Link href="/login?trial=1" className={TRIAL_CLASS}>
+      <Link href="/login" className={TRIAL_CLASS}>
         <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Free trial · $5 credits</span>
       </Link>

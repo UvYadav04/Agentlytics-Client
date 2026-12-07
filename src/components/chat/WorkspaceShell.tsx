@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   api,
   useCancelInvestigationMutation,
@@ -18,7 +18,6 @@ import {
 import { useAppDispatch } from "@/lib/hooks";
 import { getDefaultWorkspaceId } from "@/lib/hooks/useDefaultWorkspacePath";
 import type { Chat, ChatMessage, DatabaseConnection, PendingQuestion, RetryMode, Workspace } from "@/lib/types";
-import GoogleLoginButton from "@/components/GoogleLoginButton";
 import ChatSidebar from "@/components/chat/sidebar/ChatSidebar";
 import type { SidebarTab } from "@/components/chat/sidebar/types";
 import ConnectDatabaseModal from "@/components/database/ConnectDatabaseModal";
@@ -61,6 +60,7 @@ const EMPTY_DATABASES: DatabaseConnection[] = [];
 const EMPTY_MESSAGES: ChatMessage[] = [];
 
 export default function WorkspaceShell() {
+  const router = useRouter();
   const pathname = usePathname() || "";
   const searchParams = useSearchParams();
 
@@ -102,6 +102,13 @@ export default function WorkspaceShell() {
     () => (searchParams.get("connect") === "database" ? { reconnectTarget: null } : null)
   );
   const [rightSection, setRightSection] = useState<RightSection>(null);
+
+  useEffect(() => {
+    if (!mounted || authLoading || user) return;
+    const qs = searchParams.toString();
+    const current = pathname ? `${pathname}${qs ? `?${qs}` : ""}` : "/workspace";
+    router.replace(`/login?next=${encodeURIComponent(current)}`);
+  }, [mounted, authLoading, user, pathname, searchParams, router]);
 
   const dispatch = useAppDispatch();
   const [sendMessage] = useSendMessageMutation();
@@ -407,20 +414,8 @@ export default function WorkspaceShell() {
     );
   }
 
-  if (!mounted || authLoading) {
+  if (!mounted || authLoading || !user) {
     return <WorkspaceShellSkeleton />;
-  }
-
-  if (!user) {
-    return (
-      <div className="flex h-[calc(100vh-57px)] flex-col items-center justify-center gap-4 px-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft">
-          <span className="h-3 w-3 rounded-full bg-accent" />
-        </div>
-        <p className="text-muted">Sign in to open your workspace.</p>
-        <GoogleLoginButton label="Log in" />
-      </div>
-    );
   }
 
   return (

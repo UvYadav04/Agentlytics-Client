@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -337,6 +337,7 @@ function ProfilePageSkeleton() {
 }
 
 function ProfilePageContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
 
@@ -360,6 +361,7 @@ function ProfilePageContent() {
   const [logout] = useLogoutMutation();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>(() => _resolveTab(tabParam));
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     if (tabParam) {
@@ -367,25 +369,27 @@ function ProfilePageContent() {
     }
   }, [tabParam]);
 
-  if (loading) {
-    return <ProfilePageSkeleton />;
+  useEffect(() => {
+    if (!loading && !user && !signingOut) {
+      const current =
+        typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : "/profile";
+      router.replace(`/login?next=${encodeURIComponent(current)}`);
+    }
+  }, [loading, user, signingOut, router]);
+
+  async function handleLogout() {
+    setSigningOut(true);
+    try {
+      await logout().unwrap();
+    } catch {
+      // Redirect home even if session already expired.
+    } finally {
+      router.replace("/");
+    }
   }
 
-  if (!user) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft">
-          <span className="h-3 w-3 rounded-full bg-accent" />
-        </div>
-        <p className="text-muted">Sign in to view your profile and workspace settings.</p>
-        <Link
-          href="/login"
-          className="rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-white shadow-card transition-colors hover:bg-accent-dark"
-        >
-          Log in
-        </Link>
-      </div>
-    );
+  if (loading || !user) {
+    return <ProfilePageSkeleton />;
   }
 
   const usageStats = usage
@@ -468,11 +472,12 @@ function ProfilePageContent() {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => logout()}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-bg/50 px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-rust/40 hover:text-rust"
+              onClick={handleLogout}
+              disabled={signingOut}
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-bg/50 px-4 py-2 text-xs font-semibold text-muted transition-colors hover:border-rust/40 hover:text-rust disabled:opacity-60"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Sign out
+              {signingOut ? "Signing out..." : "Sign out"}
             </button>
           </div>
         </div>

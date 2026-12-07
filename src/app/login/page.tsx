@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
 import { useLoginMutation, useResendVerificationMutation } from "@/lib/api/apiSlice";
@@ -34,12 +33,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [showResend, setShowResend] = useState(false);
-  const [isTrial, setIsTrial] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setIsTrial(params.get("trial") === "1");
-  }, []);
 
   if (redirecting) return null;
 
@@ -62,15 +55,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout centered>
-      <h1 className="text-2xl font-bold tracking-tight w-full text-center">
-        {isTrial ? "Start your free trial" : "Welcome back"}
-      </h1>
-      {isTrial && (
-        <div className="mt-3 flex items-center justify-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft/70 px-3.5 py-1.5 text-xs font-medium text-accent-dark">
-          <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Includes $5.00 in free trial credits upon sign-in</span>
-        </div>
-      )}
+      <h1 className="text-2xl font-bold tracking-tight w-full text-center">Welcome back</h1>
 
       <div className="mt-6 w-full">
         <GoogleLoginButton
@@ -148,7 +133,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-muted">
         Don&apos;t have an account?{" "}
-        <Link href={isTrial ? "/signup?trial=1" : "/signup"} className="font-medium text-accent-dark hover:underline">
+        <Link href="/signup" className="font-medium text-accent-dark hover:underline">
           Sign up
         </Link>
       </p>

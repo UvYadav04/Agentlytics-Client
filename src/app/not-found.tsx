@@ -61,7 +61,7 @@ export default function NotFound() {
                 Back to Home
               </Link>
               <Link
-                href="/login?trial=1"
+                href="/login"
                 className="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-accent-soft/70 px-5 py-3 text-sm font-medium text-accent-dark shadow-card transition-all hover:border-accent hover:bg-accent-soft"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />

@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { ArrowLeft, Coins, CreditCard, Sparkles } from "lucide-react";
 import { useGetMeQuery, useGetUsageQuery } from "@/lib/api/apiSlice";
+import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import Skeleton from "@/components/ui/Skeleton";
 
 export default function AddCreditsPage() {
+  const authReady = useRequireAuth();
   const {
     data: user,
     isLoading: userLoading,
@@ -19,10 +21,25 @@ export default function AddCreditsPage() {
   } = useGetUsageQuery(undefined, { skip: !user });
 
   const loadingBalance =
+    !authReady ||
+    !user ||
     userLoading ||
     userFetching ||
     userUninitialized ||
     Boolean(user && (usageLoading || usageFetching));
+
+  if (!authReady || !user) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+        <Skeleton className="mb-6 h-4 w-40" />
+        <div className="rounded-card border border-border bg-card p-8 shadow-card space-y-4">
+          <Skeleton className="mx-auto h-14 w-14 rounded-2xl" />
+          <Skeleton className="mx-auto h-6 w-48" />
+          <Skeleton className="mx-auto h-4 w-72 max-w-full" />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">

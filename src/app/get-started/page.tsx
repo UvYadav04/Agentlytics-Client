@@ -92,7 +92,7 @@ function FinalCTA() {
         ) : null
       ) : (
         <Link
-          href="/login?trial=1"
+          href="/login"
           className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-white font-medium shadow-card transition-all hover:bg-accent-dark hover:shadow-[0_0_40px_-8px_rgba(204,120,92,0.6)]"
         >
           <Sparkles className="h-4 w-4" aria-hidden="true" />

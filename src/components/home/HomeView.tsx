@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
 import {
   Activity,
@@ -23,9 +22,7 @@ import {
   Sparkles,
   Table2,
 } from "lucide-react";
-import { useDefaultWorkspaceState } from "@/lib/hooks/useDefaultWorkspacePath";
 import Reveal from "@/components/Reveal";
-import Skeleton from "@/components/ui/Skeleton";
 import SpotlightCursor from "@/components/cursor/SpotlightCursor";
 import FaqList from "@/components/marketing/FaqList";
 import PrimaryCTA from "@/components/marketing/PrimaryCTA";
@@ -255,25 +252,6 @@ function CTAButton() {
   return <PrimaryCTA guestLabel="Get started" />;
 }
 
-function ConnectDatabaseButton() {
-  const { user, href: connectHref, isAuthLoading, isWorkspaceLoading } = useDefaultWorkspaceState(
-    "/get-started",
-    "?connect=database"
-  );
-  if (isAuthLoading || isWorkspaceLoading) {
-    return <Skeleton className="h-12 w-[212px] rounded-full" />;
-  }
-  return (
-    <Link
-      href={user ? connectHref : "/get-started"}
-      className="flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 font-medium text-text shadow-card transition-all hover:border-accent hover:text-accent-dark"
-    >
-      <Database className="size-4" />
-      Connect a database
-    </Link>
-  );
-}
-
 function HeroIllustration() {
   const agentRows = [
     { icon: FileSearch, label: "Reading sales.parquet", tone: "text-accent-dark" },
@@ -385,7 +363,6 @@ export default function HomeView() {
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
               <CTAButton />
-              <ConnectDatabaseButton />
             </div>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-xs text-muted lg:justify-start">
