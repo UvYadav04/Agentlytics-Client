@@ -36,8 +36,8 @@ import { HOME_FAQS } from "@/content/homeFaqs";
 const STEPS = [
   {
     n: "01",
-    title: "Add your data",
-    body: "Upload CSV, Excel, PDF or TXT files, or connect PostgreSQL or MongoDB with a read-only user. Each workspace stays private and isolated.",
+    title: "Add your documents & data",
+    body: "Upload PDF, CSV, Excel, JSON or TXT files, connect Google Sheets, or link PostgreSQL or MongoDB with a read-only user. Each workspace stays private and isolated.",
     color: "bg-accent",
   },
   {
@@ -144,11 +144,11 @@ const PERSONAS = [
   },
 ];
 
-const FILE_TYPES = ["CSV", "Excel", "PDF", "TXT", "PostgreSQL", "MongoDB"];
+const FILE_TYPES = ["PDF", "CSV", "Excel", "JSON", "TXT", "Google Sheets", "PostgreSQL", "MongoDB"];
 
 const STATS = [
   { value: "100%", label: "Claims traced to a source file", color: "text-clay" },
-  { value: "6", label: "Data sources: 4 file types + 2 databases", color: "text-plum" },
+  { value: "8", label: "Sources: PDF, CSV, Excel, JSON, TXT, Sheets & DBs", color: "text-plum" },
   { value: "Live", label: "Streamed investigation trace", color: "text-rust" },
 ];
 
@@ -369,18 +369,18 @@ export default function HomeView() {
               No answer without evidence traced to a real file
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-4xl xl:text-5xl font-bold tracking-tight leading-tight">
-              Talk to your data.
-              <br />
+              Your universal{" "}
               <span className="bg-gradient-to-r from-accent to-rust bg-clip-text text-transparent">
-                AI data analysis
+                AI document analyzer
               </span>{" "}
-              for CSV, Excel, PDF &amp; databases.
+              for files, tables &amp; databases.
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-muted text-sm sm:text-base lg:mx-0">
-              TraceRow is an AI data analyzer. Upload a spreadsheet, a
-              contract or a stack of PDFs - or connect PostgreSQL or MongoDB -
-              ask in plain English, and get charts, reports and answers traced
-              back to the exact file, row or page they came from.
+              TraceRow is a universal document and data analyzer. Upload a
+              contract, a stack of PDFs, CSV, Excel, JSON or text files — or
+              connect Google Sheets, PostgreSQL, or MongoDB — ask in plain
+              English, and get charts, reports and answers traced back to the
+              exact file, row or page.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
@@ -424,11 +424,12 @@ export default function HomeView() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              One AI data analyzer for every data source
+              One universal analyzer for every document &amp; data source
             </h2>
             <p className="mt-3 text-muted">
-              Spreadsheets, documents and live databases in the same
-              workspace. Pick where your data lives to see what you can ask.
+              PDFs, contracts, spreadsheets, JSON, text files and live databases
+              in the same workspace. Pick a format or source to see what you can
+              ask.
             </p>
           </div>
           <div className="mt-12">

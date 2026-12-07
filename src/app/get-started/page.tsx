@@ -92,10 +92,11 @@ function FinalCTA() {
         ) : null
       ) : (
         <Link
-          href="/login"
-          className="rounded-full bg-accent px-6 py-3 text-white font-medium shadow-card transition-all hover:bg-accent-dark hover:shadow-[0_0_40px_-8px_rgba(204,120,92,0.6)]"
+          href="/login?trial=1"
+          className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-white font-medium shadow-card transition-all hover:bg-accent-dark hover:shadow-[0_0_40px_-8px_rgba(204,120,92,0.6)]"
         >
-          Login to start analyzing
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          Start free trial ($5 credits)
         </Link>
       )}
     </div>
@@ -125,6 +126,7 @@ export default function GetStartedPage() {
             A workspace is more than a chat box. Here's what you can build
             once your CSVs, spreadsheets, and PDFs are in it.
           </p>
+          <FinalCTA />
         </Reveal>
       </section>
 

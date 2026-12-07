@@ -1,7 +1,8 @@
-import { BarChart3, Database, FileSpreadsheet, FileText, FileType2, Leaf, Table2, type LucideIcon } from "lucide-react";
+import { BarChart3, Database, FileSpreadsheet, FileText, FileType2, Files, Leaf, Table2, type LucideIcon } from "lucide-react";
 import type { SolutionIcon as SolutionIconName, SolutionTone } from "@/content/solutions";
 
 export const SOLUTION_ICONS: Record<SolutionIconName, LucideIcon> = {
+  document: Files,
   csv: Table2,
   excel: FileSpreadsheet,
   pdf: FileText,

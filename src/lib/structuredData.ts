@@ -25,7 +25,7 @@ export function websiteSchema(): Schema {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     name: SITE_NAME,
-    alternateName: `${SITE_NAME} AI Data Analyzer`,
+    alternateName: [`${SITE_NAME} Universal Document Analyzer`, `${SITE_NAME} AI Data Analyzer`],
     url: SITE_URL,
     description: SITE_DESCRIPTION,
     inLanguage: "en",
@@ -52,7 +52,7 @@ export function softwareApplicationSchema({
     description,
     url,
     applicationCategory: "BusinessApplication",
-    applicationSubCategory: "Data analysis",
+    applicationSubCategory: "Document & data analysis",
     operatingSystem: "Web browser",
     browserRequirements: "Requires a modern web browser with JavaScript enabled",
     featureList,
@@ -88,5 +88,34 @@ export function breadcrumbSchema(items: { name: string; path: string }[]): Schem
       name: item.name,
       item: absoluteUrl(item.path),
     })),
+  };
+}
+
+export function articleSchema({
+  title,
+  description,
+  path,
+  publishedAt,
+  updatedAt,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  publishedAt: string;
+  updatedAt?: string;
+}): Schema {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: publishedAt,
+    dateModified: updatedAt ?? publishedAt,
+    author: { "@id": ORGANIZATION_ID },
+    publisher: { "@id": ORGANIZATION_ID },
+    inLanguage: "en",
   };
 }

@@ -444,10 +444,14 @@ function ProfilePageContent() {
               </span>
             )}
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="truncate text-lg font-bold text-text">{user.name}</span>
                 <span className="rounded-full bg-teal/15 px-2.5 py-0.5 text-[10px] font-semibold text-teal">
                   Active
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-semibold text-accent-dark">
+                  <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                  Free Trial
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2 mt-0.5">
@@ -526,7 +530,9 @@ function ProfilePageContent() {
             </div>
             <div className="flex justify-between py-1">
               <dt className="text-muted">Subscription Plan</dt>
-              <dd className="font-semibold text-accent-dark">Developer Free Tier (Production)</dd>
+              <dd className="font-semibold text-accent-dark">
+                Free Trial (${(usage?.credits_granted_usd ?? 5).toFixed(2)} starter credits)
+              </dd>
             </div>
           </dl>
         </div>
@@ -580,7 +586,7 @@ function ProfilePageContent() {
                 Credit Balance &amp; Usage
               </h3>
               <span className="text-[11px] text-muted">
-                Unlimited messages · Pay-per-use from starter credits
+                Free Trial · Unlimited messages · Pay-per-use from starter credits
               </span>
             </div>
             <Link

@@ -13,12 +13,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const FEATURES = [
-  "Chat with CSV files",
-  "Analyze multi-sheet Excel workbooks",
-  "Chat with PDFs with page citations",
-  "Summarize and search text files",
-  "Query PostgreSQL in plain English",
-  "Query MongoDB in plain English",
+  "Universal multi-document analysis with source citations",
+  "Chat with PDFs with exact page citations",
+  "Chat with CSV files and multi-sheet Excel workbooks",
+  "Analyze JSON files, text files, and Google Sheets",
+  "Query PostgreSQL and MongoDB in plain English",
   "AI-generated charts and live dashboards",
   "Downloadable reports and CSV exports",
   "Answers traced to the source row or page",

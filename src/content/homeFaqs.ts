@@ -1,13 +1,13 @@
 export const HOME_FAQS: { question: string; answer: string }[] = [
   {
-    question: "What is an AI data analyzer?",
+    question: "What is a universal AI document analyzer?",
     answer:
-      "An AI data analyzer lets you ask questions about your data in plain English instead of writing formulas or SQL. TraceRow reads your files or database, runs the actual calculations with deterministic tools, and answers with charts, reports and citations back to the source.",
+      "A universal AI document analyzer lets you upload multiple file formats—documents, spreadsheets, structured exports, and databases—into one workspace and ask questions in plain English. TraceRow runs deterministic code over tables and retrieves exact passages from documents, answering with charts, reports, and citations back to the source row or page.",
   },
   {
     question: "Which file types and databases does TraceRow support?",
     answer:
-      "You can upload CSV files, Excel workbooks (.xlsx), PDFs and plain text (.txt) files, and connect PostgreSQL and MongoDB (including MongoDB Atlas) databases with read-only credentials.",
+      "You can upload PDFs, CSV files, Excel workbooks (.xlsx), JSON files, and plain text (.txt) files, connect Google Sheets, and link PostgreSQL and MongoDB (including MongoDB Atlas) databases with read-only credentials.",
   },
   {
     question: "How is this different from asking a general chatbot about my data?",

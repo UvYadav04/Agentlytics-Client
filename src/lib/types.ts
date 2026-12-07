@@ -75,6 +75,34 @@ export type ChatMessage = {
   created_at: string;
 };
 
+export type ExampleChatFile = {
+  id: string;
+  filename: string;
+  file_type?: string;
+};
+
+export type ExampleChatChart = {
+  id: string;
+  title: string;
+  url: string;
+};
+
+export type ExampleChatReport = {
+  id: string;
+  title: string;
+  format?: string;
+  url?: string | null;
+};
+
+export type ExampleChatResponse = {
+  title?: string;
+  description?: string;
+  messages: ChatMessage[];
+  charts?: ExampleChatChart[];
+  reports?: ExampleChatReport[];
+  files?: ExampleChatFile[];
+};
+
 export type FileViewKind = "table" | "pdf" | "text";
 
 export type FileViewInfo = {

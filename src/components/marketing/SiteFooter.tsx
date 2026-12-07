@@ -3,7 +3,13 @@ import { SOLUTIONS } from "@/content/solutions";
 import BrandMark from "./BrandMark";
 import FooterWorkspaceLink from "./FooterWorkspaceLink";
 
-const FILE_TOOLS = ["ai-csv-analyzer", "ai-excel-analyzer", "ai-pdf-analyzer", "ai-text-file-analyzer"];
+const FILE_TOOLS = [
+  "ai-document-analyzer",
+  "ai-pdf-analyzer",
+  "ai-csv-analyzer",
+  "ai-excel-analyzer",
+  "ai-text-file-analyzer",
+];
 const DATABASE_TOOLS = ["postgresql-ai-analyzer", "mongodb-ai-analyzer", "ai-dashboard-generator"];
 
 function toolLinks(slugs: string[]) {
@@ -27,8 +33,8 @@ export default function SiteFooter() {
               <span className="font-semibold tracking-tight">TraceRow</span>
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-              AI data analyzer for CSV, Excel, PDF and text files and PostgreSQL and MongoDB databases - with
-              answers traced back to the source.
+              Universal AI document and data analyzer for PDF, CSV, Excel, JSON, text files, Google Sheets, PostgreSQL,
+              and MongoDB - with answers traced back to the source.
             </p>
           </div>
 
@@ -48,6 +54,21 @@ export default function SiteFooter() {
               <li>
                 <Link href="/get-started" className="transition-colors hover:text-text">
                   Get started
+                </Link>
+              </li>
+              <li>
+                <Link href="/examples" className="transition-colors hover:text-text">
+                  Live examples
+                </Link>
+              </li>
+              <li>
+                <Link href="/compare" className="transition-colors hover:text-text">
+                  Compare
+                </Link>
+              </li>
+              <li>
+                <Link href="/guides" className="transition-colors hover:text-text">
+                  Guides
                 </Link>
               </li>
               <li>

@@ -8,6 +8,7 @@ import type {
   DashboardShare,
   DashboardSummary,
   DashboardTheme,
+  ExampleChatResponse,
   LiveDashboardData,
   SharedDashboard,
   TimeWindowUnit,
@@ -382,6 +383,9 @@ export const api = createApi({
         { type: "Message" as const, id: `LIST-${chatId}` },
       ],
     }),
+    getExampleChat: builder.query<ExampleChatResponse | ChatMessage[], void>({
+      query: () => "/get-example-chat",
+    }),
     sendMessage: builder.mutation<
       SendMessageResult,
       { chatId: string; content: string; fileIds?: string[]; answerTo?: string }
@@ -670,6 +674,7 @@ export const {
   useRenameChatMutation,
   useDeleteChatMutation,
   useGetMessagesQuery,
+  useGetExampleChatQuery,
   useSendMessageMutation,
   useGetActiveInvestigationQuery,
   useCancelInvestigationMutation,

@@ -39,6 +39,18 @@ export default function Navbar() {
                 Home
               </Link>
               <Link
+                href="/examples"
+                className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"
+              >
+                Examples
+              </Link>
+              <Link
+                href="/guides"
+                className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark md:inline"
+              >
+                Guides
+              </Link>
+              <Link
                 href="/about"
                 className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"
               >

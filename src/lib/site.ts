@@ -4,14 +4,20 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://trytracero
 
 export const SITE_NAME = "TraceRow";
 
-export const SITE_TAGLINE = "Autonomous AI Data Analyst for Documents, Tables & Databases";
+export const SITE_TAGLINE = "Universal AI Document Analyzer for Files, Tables & Databases";
 
 export const SITE_TITLE = `${SITE_NAME} - ${SITE_TAGLINE}`;
 
 export const SITE_DESCRIPTION =
-  "TraceRow is an AI data analyst that explores CSV, Excel, PDF, PostgreSQL, and MongoDB data in plain English, generating instant charts, reports, and insights."
+  "TraceRow is a universal AI document and data analyzer. Explore PDFs, CSV, Excel, JSON, TXT, Google Sheets, PostgreSQL, and MongoDB in plain English with charts, reports, and exact source citations.";
 export const SITE_KEYWORDS = [
   "TraceRow AI",
+  "universal document analyzer",
+  "AI document analyzer",
+  "AI document analysis tool",
+  "analyze documents with AI",
+  "multi-document AI analyzer",
+  "document Q&A with citations",
   "AI data analyst",
   "autonomous data analysis agent",
   "AI data analysis tool",
@@ -21,6 +27,8 @@ export const SITE_KEYWORDS = [
   "analyze Excel with AI",
   "chat with PDF",
   "AI PDF analyzer",
+  "AI JSON analyzer",
+  "Google Sheets AI analyzer",
   "AI text file analyzer",
   "PostgreSQL AI analytics",
   "MongoDB AI analytics",
@@ -29,8 +37,6 @@ export const SITE_KEYWORDS = [
   "AI chart generator",
   "AI report generator",
   "multi-agent data analysis",
-  "autonomous business intelligence",
-  "enterprise AI data assistant",
 ];
 
 export const THEME_COLOR = "#C96442";

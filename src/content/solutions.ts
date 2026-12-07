@@ -1,4 +1,4 @@
-export type SolutionIcon = "csv" | "excel" | "pdf" | "text" | "postgresql" | "mongodb" | "dashboard";
+export type SolutionIcon = "document" | "csv" | "excel" | "pdf" | "text" | "postgresql" | "mongodb" | "dashboard";
 
 export type SolutionTone = "teal" | "accent" | "plum" | "gold" | "clay" | "rust";
 
@@ -27,9 +27,132 @@ export type Solution = {
   related: string[];
 };
 
-export const SOLUTIONS_UPDATED_AT = "2026-10-01";
+export const SOLUTIONS_UPDATED_AT = "2026-12-07";
 
 export const SOLUTIONS: Solution[] = [
+  {
+    slug: "ai-document-analyzer",
+    label: "Universal Document Analyzer",
+    shortDescription: "Analyze PDFs, spreadsheets, JSON, text files, Google Sheets, and databases in one workspace.",
+    icon: "document",
+    tone: "accent",
+    metaTitle: "Universal AI Document Analyzer - Analyze Any File with Citations",
+    metaDescription:
+      "Analyze PDFs, CSV, Excel, JSON, text files, Google Sheets, PostgreSQL, and MongoDB in one AI workspace. Cross-reference documents and get answers cited to the exact row or page.",
+    keywords: [
+      "universal document analyzer",
+      "AI document analyzer",
+      "AI document analysis tool",
+      "analyze documents with AI",
+      "multi-document AI analyzer",
+      "document Q&A with citations",
+      "AI file analyzer",
+    ],
+    eyebrow: "Universal document analysis",
+    heading: "One universal AI document analyzer.",
+    headingAccent: "Every file, table, and database in one place.",
+    intro:
+      "Stop juggling separate tools for PDFs, spreadsheets, JSON exports, and databases. TraceRow routes each file to the right deterministic pipeline—tabular code execution for CSV, Excel, JSON, and Google Sheets, and semantic passage retrieval for PDFs and text documents—so you can ask cross-document questions and verify every claim against its exact row or page.",
+    sampleFile: "Q4-board-deck.pdf + revenue-actuals.xlsx",
+    sampleQuestion: "Does the revenue target in the board deck match our Q4 spreadsheet actuals?",
+    sampleAnswer:
+      "The board deck states a $1.40M Q4 target, while revenue-actuals.xlsx totals $1.43M (+2.1% above target) driven by Enterprise renewals.",
+    sampleSource: "Q4-board-deck.pdf (p. 7) & revenue-actuals.xlsx (Sheet1, 1,284 rows)",
+    highlights: [
+      {
+        title: "Cross-format analysis in one chat",
+        body: "Combine PDFs, CSVs, Excel workbooks, JSON exports, text logs, Google Sheets, and live databases in the same workspace and ask questions that span them all.",
+      },
+      {
+        title: "Right pipeline for every document type",
+        body: "Structured tables are queried with real computation code rather than flattened into text, while long documents are chunked and indexed for accurate passage retrieval.",
+      },
+      {
+        title: "Exact row and page citations",
+        body: "Every number, quote, or summary points back to the specific file, sheet, row, or page number it came from—never an unexplained guess.",
+      },
+      {
+        title: "Isolated multi-agent investigation",
+        body: "Complex questions are split across specialized agents working in isolated contexts so noise from one document never pollutes findings from another.",
+      },
+      {
+        title: "Instant charts, reports, and exports",
+        body: "Turn findings from any document mix into charts, downloadable written reports, or clean CSV exports without leaving the conversation.",
+      },
+      {
+        title: "Private, isolated workspaces",
+        body: "Files and chats stay scoped to your private workspace, with read-only database access and full investigation traceability.",
+      },
+    ],
+    steps: [
+      {
+        title: "Upload documents or connect sources",
+        body: "Drop in PDFs, CSV, Excel, JSON, or TXT files, connect Google Sheets, or link PostgreSQL or MongoDB in seconds.",
+      },
+      {
+        title: "Ask across everything in plain English",
+        body: "Compare a contract against an invoice sheet, summarize 10 PDFs, or chart spreadsheet trends—no SQL or formulas required.",
+      },
+      {
+        title: "Verify citations, charts, and reports",
+        body: "Inspect the live agent trace, click source citations down to the exact row or page, and export charts or written reports.",
+      },
+    ],
+    questions: [
+      "Compare the SLA penalties in vendor-contract.pdf against our Q3 downtime.csv",
+      "Summarize the top 5 risks across these three PDF reports with page citations",
+      "Reconcile invoice totals in invoices.xlsx against payments.json",
+      "Create a chart of monthly expenses from our connected Google Sheet",
+      "Which clauses changed between contract-v1.pdf and contract-v2.pdf?",
+      "Generate an executive summary report combining our PDF brief and sales CSV",
+    ],
+    useCases: [
+      {
+        title: "Contracts & compliance",
+        body: "Cross-check vendor terms, renewal dates, and obligations across PDFs alongside billing spreadsheets.",
+      },
+      {
+        title: "Finance & reconciliation",
+        body: "Verify figures across board decks, P&L Excel workbooks, JSON exports, and live databases in one pass.",
+      },
+      {
+        title: "Research & due diligence",
+        body: "Synthesize findings across dozens of reports, papers, and datasets with verifiable page-level citations.",
+      },
+      {
+        title: "Operations & reporting",
+        body: "Turn messy multi-format exports, logs, and Google Sheets into clean charts and executive reports.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What makes TraceRow a universal document analyzer?",
+        answer:
+          "Instead of forcing every file through a single generic text prompt, TraceRow detects each format—running deterministic code on CSV, Excel, JSON, and Google Sheets, indexed passage retrieval on PDFs and text files, and read-only queries on PostgreSQL and MongoDB—inside one unified workspace.",
+      },
+      {
+        question: "Can I analyze multiple different file types in the same question?",
+        answer:
+          "Yes. You can upload PDFs, Excel workbooks, CSVs, JSON, and TXT files together in one workspace and ask questions that cross-reference and compare them in a single investigation.",
+      },
+      {
+        question: "How does it avoid AI hallucinations on numbers and quotes?",
+        answer:
+          "Calculations run through real code execution over your full dataset rather than LLM estimation, and document claims are grounded in retrieved passages with citations to the exact file, row, or page.",
+      },
+      {
+        question: "What document and data formats are supported?",
+        answer:
+          "TraceRow supports PDF, CSV, Excel (.xlsx), JSON, and TXT uploads, Google Sheets connections, and read-only PostgreSQL and MongoDB databases.",
+      },
+      {
+        question: "Can I export charts or reports from my document analysis?",
+        answer:
+          "Yes. Ask for a chart, written report, or clean CSV export and TraceRow generates it directly from the verified investigation results.",
+      },
+    ],
+    related: ["ai-pdf-analyzer", "ai-excel-analyzer", "ai-csv-analyzer"],
+  },
   {
     slug: "ai-csv-analyzer",
     label: "AI CSV Analyzer",
