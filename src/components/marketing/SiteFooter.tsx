@@ -61,7 +61,7 @@ export default function SiteFooter() {
                   Live examples
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link href="/compare" className="transition-colors hover:text-text">
                   Compare
                 </Link>
@@ -70,7 +70,7 @@ export default function SiteFooter() {
                 <Link href="/guides" className="transition-colors hover:text-text">
                   Guides
                 </Link>
-              </li>
+              </li> */}
               <li>
                 <Link href="/about" className="transition-colors hover:text-text">
                   How it works

@@ -1,3 +1,16 @@
+import { notFound } from "next/navigation";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return [];
+}
+
+export default function GuideDetailPage() {
+  notFound();
+}
+
+/*
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +32,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const guide = getGuide(params.slug);
   if (!guide) return {};
   return pageMetadata({
-    title: guide.title,
+    title: guide.metaTitle,
     description: guide.description,
     path: `/guides/${guide.slug}`,
     keywords: guide.keywords,
@@ -179,3 +192,4 @@ export default function GuideDetailPage({ params }: { params: { slug: string } }
     </>
   );
 }
+*/

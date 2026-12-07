@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   Database,
   FileText,
-  Files,
+  FolderOpen,
   LayoutDashboard,
   LineChart,
   MessageSquare,
@@ -45,16 +45,16 @@ export default function SideNavPanel({
         count: counts.chats,
       },
       {
+        id: "files",
+        label: "Files & Data",
+        icon: FolderOpen,
+        count: counts.files,
+      },
+      {
         id: "dashboards",
         label: "Dashboards",
         icon: LayoutDashboard,
         count: counts.dashboards,
-      },
-      {
-        id: "files",
-        label: "Files & Data",
-        icon: Files,
-        count: counts.files,
       },
       {
         id: "databases",

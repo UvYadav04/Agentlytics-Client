@@ -6,6 +6,7 @@ export type GuideSection = {
 
 export type GuideArticle = {
   slug: string;
+  metaTitle: string;
   title: string;
   description: string;
   category: string;
@@ -21,9 +22,10 @@ export type GuideArticle = {
 export const GUIDES: GuideArticle[] = [
   {
     slug: "how-to-analyze-multiple-documents-with-ai",
+    metaTitle: "Analyze Multiple PDFs, Sheets & DBs with AI",
     title: "How to Analyze Multiple PDFs, Spreadsheets, and Databases Together with AI",
     description:
-      "A practical workflow for combining contracts, PDF reports, CSV/Excel exports, and live databases in one AI workspace without losing accuracy or citations.",
+      "Combine PDFs, CSV/Excel exports, and databases in one AI workspace while keeping calculations deterministic and answers cited to the source.",
     category: "Workflow Guide",
     readTime: "5 min read",
     publishedAt: "2026-12-07",
@@ -66,9 +68,10 @@ export const GUIDES: GuideArticle[] = [
   },
   {
     slug: "deterministic-ai-analysis-vs-llm-guessing",
+    metaTitle: "Deterministic AI Analysis vs LLM Guessing",
     title: "Why AI Chatbots Get Numbers Wrong — And How Deterministic Document Analysis Fixes It",
     description:
-      "Language models predict probable tokens, not exact arithmetic. Learn how pairing LLMs with deterministic code execution and source citations eliminates calculation errors.",
+      "Language models predict text, not arithmetic. Learn how pairing LLMs with deterministic code execution and citations eliminates calculation errors.",
     category: "Architecture",
     readTime: "4 min read",
     publishedAt: "2026-12-07",
@@ -110,9 +113,10 @@ export const GUIDES: GuideArticle[] = [
   },
   {
     slug: "extract-verify-financial-tables-pdf-excel",
+    metaTitle: "Cross-Check PDF Contracts & Excel with AI",
     title: "How to Cross-Check PDF Contracts & Financial Reports Against Excel Spreadsheets",
     description:
-      "Step-by-step guide to reconciling PDF statements, invoices, and vendor agreements against Excel workbooks using plain-English AI analysis.",
+      "Step-by-step guide to reconciling PDF agreements, invoices, and financial reports against Excel workbooks using plain-English AI analysis.",
     category: "Use Case",
     readTime: "5 min read",
     publishedAt: "2026-12-07",

@@ -1,3 +1,10 @@
+import { notFound } from "next/navigation";
+
+export default function ComparePage() {
+  notFound();
+}
+
+/*
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ChevronRight, Layers } from "lucide-react";
@@ -10,9 +17,9 @@ import { pageMetadata } from "@/lib/site";
 import { breadcrumbSchema, faqSchema } from "@/lib/structuredData";
 
 export const metadata: Metadata = pageMetadata({
-  title: "TraceRow vs ChatPDF, ChatGPT & Julius AI - Universal Document Analyzer",
+  title: "TraceRow vs ChatPDF, ChatGPT & Julius AI",
   description:
-    "Compare TraceRow with ChatPDF, ChatGPT, and Julius AI. See why a universal AI document analyzer with deterministic computation and exact citations beats single-format chatbots.",
+    "Compare TraceRow with ChatPDF, ChatGPT, and Julius AI. See why a universal document analyzer with deterministic math and citations wins.",
   path: "/compare",
   keywords: [
     "universal document analyzer comparison",
@@ -178,3 +185,4 @@ export default function ComparePage() {
     </>
   );
 }
+*/

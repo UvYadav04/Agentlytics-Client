@@ -4,12 +4,12 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://trytracero
 
 export const SITE_NAME = "TraceRow";
 
-export const SITE_TAGLINE = "Universal AI Document Analyzer for Files, Tables & Databases";
+export const SITE_TAGLINE = "Universal AI Document & Data Analyzer";
 
 export const SITE_TITLE = `${SITE_NAME} - ${SITE_TAGLINE}`;
 
 export const SITE_DESCRIPTION =
-  "TraceRow is a universal AI document and data analyzer. Explore PDFs, CSV, Excel, JSON, TXT, Google Sheets, PostgreSQL, and MongoDB in plain English with charts, reports, and exact source citations.";
+  "Analyze PDFs, CSV, Excel, JSON, TXT, Google Sheets, PostgreSQL, and MongoDB in plain English—with charts, reports, and exact row or page citations.";
 export const SITE_KEYWORDS = [
   "TraceRow AI",
   "universal document analyzer",

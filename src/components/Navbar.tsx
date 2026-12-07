@@ -44,12 +44,12 @@ export default function Navbar() {
               >
                 Examples
               </Link>
-              <Link
+              {/* <Link
                 href="/guides"
                 className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark md:inline"
               >
                 Guides
-              </Link>
+              </Link> */}
               <Link
                 href="/about"
                 className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"

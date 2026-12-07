@@ -9,9 +9,9 @@ import { pageMetadata } from "@/lib/site";
 import { breadcrumbSchema } from "@/lib/structuredData";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Live Document Analysis Example - TraceRow Showcase",
+  title: "Live Document Analysis Example",
   description:
-    "Explore a real, unedited TraceRow AI document analysis conversation. See plain-English questions answered with deterministic calculations, charts, and exact file citations.",
+    "Explore a real, read-only TraceRow conversation showing plain-English document analysis, computed tables, charts, and exact file citations.",
   path: "/examples",
   keywords: [
     "AI document analyzer example",
@@ -118,10 +118,10 @@ export default function ExamplesPage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
               <PrimaryCTA guestLabel="Try TraceRow free" />
               <Link
-                href="/compare"
+                href="/ai-document-analyzer"
                 className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-6 py-3 text-sm font-medium text-text shadow-card transition-all hover:border-accent hover:text-accent-dark"
               >
-                Compare TraceRow vs alternatives
+                Explore Universal Document Analyzer
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>

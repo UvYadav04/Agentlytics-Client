@@ -1,3 +1,10 @@
+import { notFound } from "next/navigation";
+
+export default function GuidesIndexPage() {
+  notFound();
+}
+
+/*
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ChevronRight, Clock } from "lucide-react";
@@ -9,9 +16,9 @@ import { pageMetadata } from "@/lib/site";
 import { breadcrumbSchema } from "@/lib/structuredData";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Universal Document Analysis Guides & Playbooks",
+  title: "AI Document Analysis Guides & Playbooks",
   description:
-    "Practical guides on analyzing PDFs, Excel workbooks, CSVs, JSON, and databases with AI—without hallucinations and with verifiable source citations.",
+    "Practical guides on analyzing PDFs, Excel, CSV, JSON, and databases together with AI—without hallucinations and with exact source citations.",
   path: "/guides",
   keywords: [
     "universal document analyzer guides",
@@ -127,3 +134,4 @@ export default function GuidesIndexPage() {
     </>
   );
 }
+*/

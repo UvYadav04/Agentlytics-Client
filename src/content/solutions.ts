@@ -36,9 +36,9 @@ export const SOLUTIONS: Solution[] = [
     shortDescription: "Analyze PDFs, spreadsheets, JSON, text files, Google Sheets, and databases in one workspace.",
     icon: "document",
     tone: "accent",
-    metaTitle: "Universal AI Document Analyzer - Analyze Any File with Citations",
+    metaTitle: "Universal AI Document Analyzer - Analyze Any File",
     metaDescription:
-      "Analyze PDFs, CSV, Excel, JSON, text files, Google Sheets, PostgreSQL, and MongoDB in one AI workspace. Cross-reference documents and get answers cited to the exact row or page.",
+      "Analyze PDFs, CSV, Excel, JSON, TXT, Google Sheets, PostgreSQL, and MongoDB in one workspace—with answers cited to the exact row or page.",
     keywords: [
       "universal document analyzer",
       "AI document analyzer",

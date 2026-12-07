@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "How the AI Data Analyzer Works",
+  title: "How Universal Document Analysis Works",
   description:
-    "How TraceRow turns CSV, Excel, PDF, TXT files and databases into verified answers: isolated AI agents, deterministic tools and source citations.",
+    "See how TraceRow turns PDF, CSV, Excel, JSON, TXT, Sheets, and databases into verified answers using isolated agents, deterministic tools, and citations.",
   path: "/about",
 });
 
