@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowLeft, Compass, FileQuestion, FileSearch, Sparkles } from "lucide-react";
-import SiteFooter from "@/components/marketing/SiteFooter";
 
 const QUICK_LINKS = [
   {
@@ -27,7 +26,6 @@ const QUICK_LINKS = [
 
 export default function NotFound() {
   return (
-    <>
       <main className="relative flex min-h-[78vh] flex-col justify-center overflow-hidden px-6 py-16 sm:py-24">
         <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
         <div className="glow-blob animate-float-a -left-24 -top-24 h-80 w-80 bg-accent opacity-25" />
@@ -153,7 +151,5 @@ export default function NotFound() {
           </div>
         </div>
       </main>
-      <SiteFooter />
-    </>
   );
 }

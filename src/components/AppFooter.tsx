@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import BrandMark from "@/components/marketing/BrandMark";
 import { SOLUTIONS } from "@/content/solutions";
 import { SITE_NAME } from "@/lib/site";
@@ -10,6 +9,7 @@ import { SITE_NAME } from "@/lib/site";
 const MARKETING_PATHS = new Set<string>([
   "/",
   "/about",
+  "/examples",
   "/get-started",
   ...SOLUTIONS.map((solution) => `/${solution.slug}`),
 ]);
@@ -41,13 +41,6 @@ export default function AppFooter() {
             <BrandMark className="h-5 w-5" />
             <span>{SITE_NAME}</span>
           </Link>
-          <span className="text-border" aria-hidden="true">
-            |
-          </span>
-          <span className="inline-flex items-center gap-1 text-[11px] text-teal">
-            <ShieldCheck className="size-3.5 shrink-0" />
-            <span>Zero model training &middot; AES-256</span>
-          </span>
         </div>
 
         <nav
