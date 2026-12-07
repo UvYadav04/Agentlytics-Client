@@ -9,17 +9,17 @@ import { pageMetadata } from "@/lib/site";
 import { breadcrumbSchema } from "@/lib/structuredData";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Live Document Analysis Example",
+  title: "Live Document Analysis Showcase",
   description:
     "Explore a real, read-only TraceRow conversation showing plain-English document analysis, computed tables, charts, and exact file citations.",
-  path: "/examples",
+  path: "/showcase",
   keywords: [
-    "AI document analyzer example",
-    "universal document analyzer demo",
-    "TraceRow example",
+    "universal document analyzer showcase",
+    "AI document analyzer demo",
+    "TraceRow showcase",
     "AI PDF analysis example",
     "AI spreadsheet analysis example",
-    "document Q&A with citations example",
+    "document Q&A with citations",
   ],
 });
 
@@ -38,13 +38,13 @@ const HIGHLIGHTS = [
   },
 ];
 
-export default function ExamplesPage() {
+export default function ShowcasePage() {
   return (
     <>
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", path: "/" },
-          { name: "Examples", path: "/examples" },
+          { name: "Showcase", path: "/showcase" },
         ])}
       />
       <main>
@@ -64,7 +64,7 @@ export default function ExamplesPage() {
                   <ChevronRight className="h-3 w-3" />
                 </li>
                 <li aria-current="page" className="text-text">
-                  Examples
+                  Showcase
                 </li>
               </ol>
             </nav>

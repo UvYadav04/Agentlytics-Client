@@ -4,7 +4,10 @@ const nextConfig = {
   output: "standalone",
   poweredByHeader: false,
   async redirects() {
-    return [{ source: "/architecture", destination: "/about", permanent: true }];
+    return [
+      { source: "/architecture", destination: "/about", permanent: true },
+      { source: "/examples", destination: "/showcase", permanent: true },
+    ];
   },
 };
 

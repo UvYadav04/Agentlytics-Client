@@ -9,7 +9,7 @@ import { SITE_NAME } from "@/lib/site";
 const MARKETING_PATHS = new Set<string>([
   "/",
   "/about",
-  "/examples",
+  "/showcase",
   "/get-started",
   ...SOLUTIONS.map((solution) => `/${solution.slug}`),
 ]);

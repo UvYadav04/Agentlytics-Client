@@ -8,8 +8,8 @@ const QUICK_LINKS = [
     desc: "Analyze PDFs, spreadsheets, JSON, and databases",
   },
   {
-    href: "/examples",
-    label: "Live Examples",
+    href: "/showcase",
+    label: "Live Showcase",
     desc: "See a real document analysis conversation",
   },
   {

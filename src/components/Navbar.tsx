@@ -39,10 +39,10 @@ export default function Navbar() {
                 Home
               </Link>
               <Link
-                href="/examples"
+                href="/showcase"
                 className="hidden text-sm font-medium text-muted transition-colors hover:text-accent-dark sm:inline"
               >
-                Examples
+                Showcase
               </Link>
               {/* <Link
                 href="/guides"

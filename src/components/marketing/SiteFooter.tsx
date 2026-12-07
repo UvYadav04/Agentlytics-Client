@@ -57,8 +57,8 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/examples" className="transition-colors hover:text-text">
-                  Live examples
+                <Link href="/showcase" className="transition-colors hover:text-text">
+                  Live showcase
                 </Link>
               </li>
               {/* <li>

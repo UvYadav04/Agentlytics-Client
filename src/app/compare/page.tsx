@@ -84,7 +84,7 @@ export default function ComparePage() {
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <PrimaryCTA guestLabel="Try TraceRow free" />
                 <Link
-                  href="/examples"
+                  href="/showcase"
                   className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-6 py-3 text-sm font-medium text-text shadow-card transition-all hover:border-accent hover:text-accent-dark"
                 >
                   View live example

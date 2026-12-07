@@ -142,7 +142,7 @@ export default function GuideDetailPage({ params }: { params: { slug: string } }
                   {guide.relatedSolutionLabel}
                 </Link>{" "}
                 or inspect a real workspace conversation in our{" "}
-                <Link href="/examples" className="font-medium text-accent-dark underline">
+                <Link href="/showcase" className="font-medium text-accent-dark underline">
                   live example showcase
                 </Link>
                 .
