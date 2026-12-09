@@ -748,19 +748,6 @@ export default function FilesDrawer({
             type="button"
             onClick={() => {
               clearSelection();
-              setUploadTab("workspace");
-            }}
-            title="Import files or sheets from another workspace"
-            aria-label="Import from workspace"
-            className="flex h-7 items-center gap-1 rounded-lg border border-border bg-bg px-2 text-xs font-medium text-text transition-colors hover:border-accent hover:text-accent-dark"
-          >
-            <FolderInput className="size-3.5" />
-            <span className="hidden sm:inline">Import</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              clearSelection();
               setUploadTab("google-sheet");
             }}
             title="Connect Google Sheet"
