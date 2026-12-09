@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGetMeQuery } from "@/lib/api/apiSlice";
-import { useDefaultWorkspaceState } from "@/lib/hooks/useDefaultWorkspacePath";
 import BrandMark from "@/components/marketing/BrandMark";
 import UsageIndicator from "@/components/UsageIndicator";
 import Skeleton from "@/components/ui/Skeleton";
@@ -14,7 +13,6 @@ const HIDDEN_ON = ["/login", "/signup", "/forgot-password"];
 export default function Navbar() {
   const pathname = usePathname();
   const { data: user, isLoading, isFetching, isUninitialized } = useGetMeQuery();
-  const { href: workspaceHref, isWorkspaceLoading } = useDefaultWorkspaceState("");
 
   const loading = isLoading || isFetching || isUninitialized;
   const isWorkspacePage = pathname.startsWith("/workspace") || pathname === "/chat";
@@ -56,17 +54,6 @@ export default function Navbar() {
               >
                 About
               </Link>
-
-              {loading || (user && isWorkspaceLoading) ? (
-                <Skeleton className="hidden h-8 w-[126px] rounded-full sm:inline-block" />
-              ) : user && workspaceHref ? (
-                <Link
-                  href={workspaceHref}
-                  className="hidden rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-card transition-colors hover:bg-accent-dark sm:inline-block"
-                >
-                  My Workspace
-                </Link>
-              ) : null}
             </>
           )}
 
