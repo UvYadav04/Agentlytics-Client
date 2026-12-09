@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Database, Leaf, Plus, RefreshCw } from "lucide-react";
+import { Database, FolderInput, Leaf, Plus, RefreshCw } from "lucide-react";
 import { useGetDatabasesQuery } from "@/lib/api/apiSlice";
 import type { DatabaseConnection } from "@/lib/types";
 import DatabaseDetailsModal from "@/components/database/DatabaseDetailsModal";
@@ -26,7 +26,7 @@ export default function DatabasesDrawer({
   onClose,
 }: {
   workspaceId: string;
-  onConnect: (reconnectTarget?: DatabaseConnection) => void;
+  onConnect: (reconnectTarget?: DatabaseConnection, mode?: "new" | "import") => void;
   onClose?: () => void;
 }) {
   const { data: connections = [], isLoading, isFetching } = useGetDatabasesQuery(workspaceId);
@@ -49,7 +49,17 @@ export default function DatabasesDrawer({
         </div>
         <div className="flex items-center gap-1.5">
           <button
-            onClick={() => onConnect()}
+            type="button"
+            onClick={() => onConnect(undefined, "import")}
+            title="Import databases from another workspace"
+            aria-label="Import database from workspace"
+            className="flex h-7 items-center gap-1 rounded-lg border border-border bg-bg px-2 text-xs font-medium text-text transition-colors hover:border-accent hover:text-accent-dark"
+          >
+            <FolderInput className="size-3.5" />
+            <span className="hidden sm:inline">Import</span>
+          </button>
+          <button
+            onClick={() => onConnect(undefined, "new")}
             aria-label="Add database"
             className="flex h-7 items-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-accent-dark"
           >
@@ -74,15 +84,25 @@ export default function DatabasesDrawer({
             </div>
             <p className="mt-3 font-semibold text-text">No databases connected</p>
             <p className="mt-1 text-[11px] text-muted">
-              Connect PostgreSQL or MongoDB with read-only credentials to query live tables directly in chat.
+              Connect PostgreSQL or MongoDB with read-only credentials, or import a connection from another workspace.
             </p>
-            <button
-              onClick={() => onConnect()}
-              className="mt-4 flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-accent-dark"
-            >
-              <Plus className="size-3.5" />
-              <span>Connect Database</span>
-            </button>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <button
+                onClick={() => onConnect(undefined, "new")}
+                className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-accent-dark"
+              >
+                <Plus className="size-3.5" />
+                <span>Connect Database</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onConnect(undefined, "import")}
+                className="flex items-center gap-1.5 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-semibold text-text transition-colors hover:border-accent hover:text-accent-dark"
+              >
+                <FolderInput className="size-3.5" />
+                <span>Import from workspace</span>
+              </button>
+            </div>
           </div>
         ) : (
           <ul className="space-y-2">

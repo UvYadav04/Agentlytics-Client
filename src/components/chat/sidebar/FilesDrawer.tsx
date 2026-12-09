@@ -9,6 +9,7 @@ import {
   FileJson,
   FileSpreadsheet,
   FileText,
+  FolderInput,
   Minus,
   Pencil,
   Plus,
@@ -546,7 +547,7 @@ export default function FilesDrawer({
   workspaceId: string;
   onClose?: () => void;
 }) {
-  const [uploadTab, setUploadTab] = useState<"upload" | "google-sheet" | null>(null);
+  const [uploadTab, setUploadTab] = useState<"upload" | "google-sheet" | "workspace" | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("date");
   const [poll, setPoll] = useState(true);
@@ -743,6 +744,19 @@ export default function FilesDrawer({
           )}
         </div>
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              clearSelection();
+              setUploadTab("workspace");
+            }}
+            title="Import files or sheets from another workspace"
+            aria-label="Import from workspace"
+            className="flex h-7 items-center gap-1 rounded-lg border border-border bg-bg px-2 text-xs font-medium text-text transition-colors hover:border-accent hover:text-accent-dark"
+          >
+            <FolderInput className="size-3.5" />
+            <span className="hidden sm:inline">Import</span>
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -952,7 +966,7 @@ export default function FilesDrawer({
               <>
                 <p className="font-medium text-text">No files uploaded</p>
                 <p className="mt-1 text-[11px] text-muted">
-                  Upload CSV, Excel, JSON, PDF, or text files — or connect a Google Sheet.
+                  Upload CSV, Excel, JSON, PDF, or text files, connect a Google Sheet, or import from another workspace.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                   <button
@@ -970,6 +984,14 @@ export default function FilesDrawer({
                   >
                     <FileSpreadsheet className="size-3.5" />
                     <span>Google Sheet</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadTab("workspace")}
+                    className="flex items-center gap-1.5 rounded-lg border border-border bg-bg px-3 py-1.5 text-xs font-semibold text-text transition-colors hover:border-accent hover:text-accent-dark"
+                  >
+                    <FolderInput className="size-3.5" />
+                    <span>Import from workspace</span>
                   </button>
                 </div>
               </>

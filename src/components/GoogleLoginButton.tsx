@@ -4,22 +4,10 @@ import Script from "next/script";
 import { useCallback, useEffect, useRef } from "react";
 import { GOOGLE_CLIENT_ID } from "@/lib/config";
 import { useGoogleLoginMutation } from "@/lib/api/apiSlice";
-
-declare global {
-  interface Window {
-    google?: {
-      accounts: {
-        id: {
-          initialize: (config: {
-            client_id: string;
-            callback: (response: { credential: string }) => void;
-          }) => void;
-          renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void;
-        };
-      };
-    };
-  }
-}
+import {
+  ensureGoogleIdentityInitialized,
+  type GoogleCredentialResponse,
+} from "@/lib/googleIdentity";
 
 export default function GoogleLoginButton({
   label = "Log in",
@@ -32,7 +20,7 @@ export default function GoogleLoginButton({
   const buttonRef = useRef<HTMLDivElement>(null);
 
   const handleCredential = useCallback(
-    async (response: { credential: string }) => {
+    async (response: GoogleCredentialResponse) => {
       try {
         await googleLogin(response.credential).unwrap();
       } catch (err) {
@@ -43,13 +31,10 @@ export default function GoogleLoginButton({
   );
 
   const initialize = useCallback(() => {
-    if (!window.google || !buttonRef.current || !GOOGLE_CLIENT_ID) return;
-    window.google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: handleCredential,
-    });
+    if (!buttonRef.current) return;
+    if (!ensureGoogleIdentityInitialized(handleCredential)) return;
     const width = Math.min(Math.max(buttonRef.current.offsetWidth || 240, 120), 400);
-    window.google.accounts.id.renderButton(buttonRef.current, {
+    window.google?.accounts.id.renderButton(buttonRef.current, {
       theme: "outline",
       size: "large",
       width,

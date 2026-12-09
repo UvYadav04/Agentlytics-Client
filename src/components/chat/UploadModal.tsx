@@ -1,8 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { FileSpreadsheet, Link2, Loader2, Upload } from "lucide-react";
-import { useConnectGoogleSheetMutation } from "@/lib/api/apiSlice";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Check,
+  FileJson,
+  FileSpreadsheet,
+  FileText,
+  FolderInput,
+  Link2,
+  Loader2,
+  Search,
+  Upload,
+} from "lucide-react";
+import {
+  useConnectGoogleSheetMutation,
+  useGetImportableFilesQuery,
+  useImportWorkspaceFilesMutation,
+} from "@/lib/api/apiSlice";
+import type { ImportableFileItem } from "@/lib/types";
+import Skeleton from "@/components/ui/Skeleton";
 
 function formatBytes(bytes: number) {
   if (!bytes) return "0 B";
@@ -54,6 +70,16 @@ function isLikelyGoogleSheetUrl(raw: string): boolean {
   }
 }
 
+type UploadTab = "upload" | "google-sheet" | "workspace";
+type WorkspaceSourceFilter = "all" | "files" | "sheets";
+
+function fileIconFor(item: ImportableFileItem) {
+  if (item.source_type === "google_sheet") return FileSpreadsheet;
+  if (item.file_type === "json" || item.filename.toLowerCase().endsWith(".json")) return FileJson;
+  if (item.file_type === "csv" || item.file_type === "xlsx") return FileSpreadsheet;
+  return FileText;
+}
+
 export default function UploadModal({
   workspaceId,
   initialTab = "upload",
@@ -61,14 +87,12 @@ export default function UploadModal({
   onConfirm,
 }: {
   workspaceId?: string;
-  initialTab?: "upload" | "google-sheet";
+  initialTab?: UploadTab;
   onClose: () => void;
   onConfirm: (files: File[]) => void;
 }) {
-  const canConnectGoogleSheet = Boolean(workspaceId);
-  const [tab, setTab] = useState<"upload" | "google-sheet">(
-    canConnectGoogleSheet ? initialTab : "upload"
-  );
+  const canUseWorkspaceFeatures = Boolean(workspaceId);
+  const [tab, setTab] = useState<UploadTab>(canUseWorkspaceFeatures ? initialTab : "upload");
 
   // Local file upload state
   const [selected, setSelected] = useState<File[]>([]);
@@ -80,6 +104,95 @@ export default function UploadModal({
   const [sheetName, setSheetName] = useState("");
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [connectGoogleSheet, { isLoading: connectingSheet }] = useConnectGoogleSheetMutation();
+
+  // Workspace import state
+  const [importSearch, setImportSearch] = useState("");
+  const [workspaceFilter, setWorkspaceFilter] = useState<string>("all");
+  const [sourceFilter, setSourceFilter] = useState<WorkspaceSourceFilter>("all");
+  const [selectedImportIds, setSelectedImportIds] = useState<Set<string>>(() => new Set());
+  const [importError, setImportError] = useState<string | null>(null);
+  const {
+    data: importableFiles = [],
+    isLoading: loadingImportable,
+    isFetching: fetchingImportable,
+  } = useGetImportableFilesQuery(workspaceId ?? "", {
+    skip: !workspaceId || tab !== "workspace",
+  });
+  const [importWorkspaceFiles, { isLoading: importingFiles }] = useImportWorkspaceFilesMutation();
+
+  const busy = connectingSheet || importingFiles;
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape" && !busy) onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busy, onClose]);
+
+  const sourceWorkspaces = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of importableFiles) {
+      if (!map.has(item.workspace_id)) {
+        map.set(item.workspace_id, item.workspace_name);
+      }
+    }
+    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+  }, [importableFiles]);
+
+  const filteredImportable = useMemo(() => {
+    const q = importSearch.trim().toLowerCase();
+    return importableFiles.filter((item) => {
+      if (workspaceFilter !== "all" && item.workspace_id !== workspaceFilter) return false;
+      const isSheet = item.source_type === "google_sheet";
+      if (sourceFilter === "sheets" && !isSheet) return false;
+      if (sourceFilter === "files" && isSheet) return false;
+      if (q && !item.filename.toLowerCase().includes(q) && !item.workspace_name.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [importableFiles, workspaceFilter, sourceFilter, importSearch]);
+
+  const allFilteredSelected =
+    filteredImportable.length > 0 && filteredImportable.every((f) => selectedImportIds.has(f.id));
+
+  function toggleImportItem(id: string) {
+    setImportError(null);
+    setSelectedImportIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAllFiltered() {
+    setImportError(null);
+    setSelectedImportIds((prev) => {
+      const next = new Set(prev);
+      if (allFilteredSelected) {
+        for (const item of filteredImportable) next.delete(item.id);
+      } else {
+        for (const item of filteredImportable) next.add(item.id);
+      }
+      return next;
+    });
+  }
+
+  async function handleImportFromWorkspace() {
+    if (!workspaceId || selectedImportIds.size === 0 || importingFiles) return;
+    setImportError(null);
+    try {
+      await importWorkspaceFiles({
+        workspaceId,
+        fileIds: Array.from(selectedImportIds),
+      }).unwrap();
+      onClose();
+    } catch (err) {
+      setImportError(extractApiError(err, "Couldn't import the selected items."));
+    }
+  }
 
   function addFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
@@ -165,7 +278,7 @@ export default function UploadModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm"
       onClick={() => {
-        if (!connectingSheet) onClose();
+        if (!busy) onClose();
       }}
     >
       <div
@@ -174,38 +287,42 @@ export default function UploadModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold">
-            {tab === "google-sheet" ? "Connect Google Sheet" : "Upload files"}
+            {tab === "google-sheet"
+              ? "Connect Google Sheet"
+              : tab === "workspace"
+                ? "Import from workspace"
+                : "Upload files"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            disabled={connectingSheet}
+            disabled={busy}
             className="flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-text disabled:opacity-40"
           >
             &times;
           </button>
         </div>
 
-        {canConnectGoogleSheet && (
-          <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-border bg-bg/70 p-1">
+        {canUseWorkspaceFeatures && (
+          <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl border border-border bg-bg/70 p-1">
             <button
               type="button"
-              disabled={connectingSheet}
+              disabled={busy}
               onClick={() => setTab("upload")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 tab === "upload"
                   ? "bg-card text-text shadow-sm"
                   : "text-muted hover:text-text"
               }`}
             >
               <Upload className="size-3.5" />
-              <span>Upload files</span>
+              <span>Upload</span>
             </button>
             <button
               type="button"
-              disabled={connectingSheet}
+              disabled={busy}
               onClick={() => setTab("google-sheet")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 tab === "google-sheet"
                   ? "bg-card text-text shadow-sm"
                   : "text-muted hover:text-text"
@@ -213,6 +330,19 @@ export default function UploadModal({
             >
               <FileSpreadsheet className="size-3.5" />
               <span>Google Sheet</span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setTab("workspace")}
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                tab === "workspace"
+                  ? "bg-card text-text shadow-sm"
+                  : "text-muted hover:text-text"
+              }`}
+            >
+              <FolderInput className="size-3.5" />
+              <span>From workspace</span>
             </button>
           </div>
         )}
@@ -302,7 +432,7 @@ export default function UploadModal({
               </button>
             </div>
           </>
-        ) : (
+        ) : tab === "google-sheet" ? (
           <form onSubmit={handleConnectSheet} className="space-y-4">
             <div className="rounded-xl border border-border bg-bg/60 p-3 text-xs leading-relaxed text-muted">
               <p className="font-medium text-text">Public link required</p>
@@ -376,6 +506,191 @@ export default function UploadModal({
               </button>
             </div>
           </form>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-xs text-muted">
+              Import files or connected Google Sheets from your other workspaces into this workspace without re-uploading.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[160px] flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" />
+                <input
+                  value={importSearch}
+                  onChange={(e) => setImportSearch(e.target.value)}
+                  placeholder="Search files or sheets..."
+                  disabled={importingFiles}
+                  className="w-full rounded-xl border border-border bg-bg/70 py-1.5 pl-8 pr-3 text-xs text-text placeholder:text-muted outline-none focus:border-accent focus:bg-card"
+                />
+              </div>
+
+              {sourceWorkspaces.length > 1 && (
+                <select
+                  aria-label="Filter by source workspace"
+                  value={workspaceFilter}
+                  onChange={(e) => setWorkspaceFilter(e.target.value)}
+                  disabled={importingFiles}
+                  className="rounded-xl border border-border bg-bg/70 px-2.5 py-1.5 text-xs text-text outline-none focus:border-accent"
+                >
+                  <option value="all">All workspaces</option>
+                  {sourceWorkspaces.map((ws) => (
+                    <option key={ws.id} value={ws.id}>
+                      {ws.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { key: "all", label: "All" },
+                    { key: "files", label: "Files" },
+                    { key: "sheets", label: "Google Sheets" },
+                  ] as const
+                ).map((pill) => (
+                  <button
+                    key={pill.key}
+                    type="button"
+                    disabled={importingFiles}
+                    onClick={() => setSourceFilter(pill.key)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      sourceFilter === pill.key
+                        ? "bg-accent-soft text-accent-dark"
+                        : "bg-bg text-muted hover:text-text"
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+
+              {filteredImportable.length > 0 && (
+                <button
+                  type="button"
+                  disabled={importingFiles}
+                  onClick={toggleSelectAllFiltered}
+                  className="text-[11px] font-medium text-accent-dark hover:underline disabled:opacity-40"
+                >
+                  {allFilteredSelected ? "Clear visible" : "Select all"}
+                </button>
+              )}
+            </div>
+
+            <div className="max-h-64 overflow-y-auto rounded-xl border border-border bg-bg/40 p-2">
+              {loadingImportable || (fetchingImportable && importableFiles.length === 0) ? (
+                <div className="space-y-2">
+                  {[0, 1, 2].map((i) => (
+                    <Skeleton key={i} className="block h-12 w-full rounded-lg" />
+                  ))}
+                </div>
+              ) : importableFiles.length === 0 ? (
+                <div className="px-4 py-8 text-center text-xs text-muted">
+                  No ready files or Google Sheets found in your other workspaces.
+                </div>
+              ) : filteredImportable.length === 0 ? (
+                <div className="px-4 py-8 text-center text-xs text-muted">
+                  No matching files or spreadsheets found.
+                </div>
+              ) : (
+                <ul className="space-y-1.5">
+                  {filteredImportable.map((item) => {
+                    const checked = selectedImportIds.has(item.id);
+                    const Icon = fileIconFor(item);
+                    const isSheet = item.source_type === "google_sheet";
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          disabled={importingFiles}
+                          onClick={() => toggleImportItem(item.id)}
+                          className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors ${
+                            checked
+                              ? "border-accent/40 bg-accent-soft/40"
+                              : "border-border bg-card hover:border-accent/30"
+                          }`}
+                        >
+                          <span
+                            className={`flex size-4 shrink-0 items-center justify-center rounded border ${
+                              checked
+                                ? "border-accent bg-accent text-white"
+                                : "border-border bg-bg"
+                            }`}
+                          >
+                            {checked && <Check className="size-3" />}
+                          </span>
+                          <Icon className="size-4 shrink-0 text-muted" />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-xs font-medium text-text">
+                              {item.filename}
+                            </div>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
+                              <span className="rounded bg-bg px-1.5 py-0.5 font-medium text-text">
+                                {item.workspace_name}
+                              </span>
+                              <span>{item.file_type.toUpperCase()}</span>
+                              {item.size_bytes ? (
+                                <>
+                                  <span>·</span>
+                                  <span>{formatBytes(item.size_bytes)}</span>
+                                </>
+                              ) : null}
+                              {isSheet && (
+                                <span className="rounded bg-teal/15 px-1.5 py-0.5 font-medium text-teal">
+                                  Sheet
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            {importError && (
+              <div className="rounded-xl border border-rust/30 bg-rust/10 px-3 py-2 text-xs text-rust">
+                {importError}
+              </div>
+            )}
+
+            <div className="mt-4 flex items-center justify-between gap-2">
+              <span className="text-[11px] text-muted">
+                {selectedImportIds.size > 0
+                  ? `${selectedImportIds.size} selected`
+                  : "Select items to copy into this workspace"}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={importingFiles}
+                  className="rounded-full px-4 py-1.5 text-xs font-medium text-muted hover:bg-bg hover:text-text disabled:opacity-40"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleImportFromWorkspace}
+                  disabled={selectedImportIds.size === 0 || importingFiles}
+                  className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-medium text-white transition-all hover:bg-accent-dark hover:shadow-[0_0_20px_-6px_rgba(204,120,92,0.7)] disabled:opacity-40 disabled:hover:shadow-none"
+                >
+                  {importingFiles && <Loader2 className="size-3.5 animate-spin" />}
+                  <span>
+                    {importingFiles
+                      ? "Importing..."
+                      : selectedImportIds.size > 0
+                        ? `Import ${selectedImportIds.size} item${selectedImportIds.size > 1 ? "s" : ""}`
+                        : "Import"}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

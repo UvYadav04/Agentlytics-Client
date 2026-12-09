@@ -98,8 +98,11 @@ export default function WorkspaceShell() {
   const retryingMessageRef = useRef<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<SidebarTab>("chats");
-  const [connectDatabase, setConnectDatabase] = useState<{ reconnectTarget: DatabaseConnection | null } | null>(
-    () => (searchParams.get("connect") === "database" ? { reconnectTarget: null } : null)
+  const [connectDatabase, setConnectDatabase] = useState<{
+    reconnectTarget: DatabaseConnection | null;
+    mode?: "new" | "import";
+  } | null>(
+    () => (searchParams.get("connect") === "database" ? { reconnectTarget: null, mode: "new" } : null)
   );
   const [rightSection, setRightSection] = useState<RightSection>(null);
 
@@ -433,8 +436,8 @@ export default function WorkspaceShell() {
           onSelectWorkspace={selectWorkspace}
           onSelectChat={selectChat}
           onNewChat={handleNewChat}
-          onConnectDatabase={(reconnectTarget) =>
-            setConnectDatabase({ reconnectTarget: reconnectTarget ?? null })
+          onConnectDatabase={(reconnectTarget, mode) =>
+            setConnectDatabase({ reconnectTarget: reconnectTarget ?? null, mode: mode ?? "new" })
           }
         />
 
@@ -528,6 +531,7 @@ export default function WorkspaceShell() {
           <ConnectDatabaseModal
             workspaceId={workspaceId}
             reconnectTarget={connectDatabase.reconnectTarget}
+            initialMode={connectDatabase.mode ?? "new"}
             onClose={() => setConnectDatabase(null)}
             onConnected={() => {
               setActiveTab("databases");

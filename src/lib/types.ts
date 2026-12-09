@@ -48,6 +48,10 @@ export type FileItem = {
   replacing?: boolean;
 };
 
+export type ImportableFileItem = FileItem & {
+  workspace_name: string;
+};
+
 export type Chat = {
   id: string;
   workspace_id: string;
@@ -377,6 +381,10 @@ export type DatabaseConnection = {
 
 export type DatabaseConnectionDetail = DatabaseConnection & {
   schema: DatabaseSchema;
+};
+
+export type ImportableDatabaseConnection = DatabaseConnection & {
+  workspace_name: string;
 };
 
 export type DatabaseTestResult = {

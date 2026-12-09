@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ReduxProvider from "@/components/providers/ReduxProvider";
+import GoogleOneTap from "@/components/GoogleOneTap";
 import Navbar from "@/components/Navbar";
 import AppFooter from "@/components/AppFooter";
 import CanvasCursor from "@/components/cursor/CanvasCursor";
@@ -80,6 +81,7 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col bg-bg text-text font-sans antialiased">
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <ReduxProvider>
+          <GoogleOneTap />
           <CanvasCursor />
           <Navbar />
           <div className="flex-1">{children}</div>

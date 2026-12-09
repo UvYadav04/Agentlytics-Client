@@ -22,6 +22,8 @@ import type {
   FileTextChunk,
   FileViewInfo,
   FileStatus,
+  ImportableDatabaseConnection,
+  ImportableFileItem,
   MessageFeedback,
   RememberOption,
   RetryMessageResult,
@@ -140,6 +142,9 @@ export const api = createApi({
         try {
           await queryFulfilled;
         } finally {
+          if (typeof window !== "undefined") {
+            window.google?.accounts?.id?.disableAutoSelect?.();
+          }
           dispatch(api.util.resetApiState());
         }
       },
@@ -217,6 +222,23 @@ export const api = createApi({
               { type: "File" as const, id: `LIST-${workspaceId}` },
             ]
           : [{ type: "File" as const, id: `LIST-${workspaceId}` }],
+    }),
+    getImportableFiles: builder.query<ImportableFileItem[], string>({
+      query: (workspaceId) => `/workspaces/${workspaceId}/files/importable`,
+      keepUnusedDataFor: 0,
+    }),
+    importWorkspaceFiles: builder.mutation<
+      FileItem[],
+      { workspaceId: string; fileIds: string[] }
+    >({
+      query: ({ workspaceId, fileIds }) => ({
+        url: `/workspaces/${workspaceId}/files/import`,
+        method: "POST",
+        body: { file_ids: fileIds },
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: "File", id: `LIST-${arg.workspaceId}` },
+      ],
     }),
     presignUpload: builder.mutation<
       PresignResult,
@@ -565,6 +587,23 @@ export const api = createApi({
             ]
           : [{ type: "Database" as const, id: `LIST-${workspaceId}` }],
     }),
+    getImportableDatabases: builder.query<ImportableDatabaseConnection[], string>({
+      query: (workspaceId) => `/workspaces/${workspaceId}/databases/importable`,
+      keepUnusedDataFor: 0,
+    }),
+    importWorkspaceDatabases: builder.mutation<
+      DatabaseConnection[],
+      { workspaceId: string; connectionIds: string[] }
+    >({
+      query: ({ workspaceId, connectionIds }) => ({
+        url: `/workspaces/${workspaceId}/databases/import`,
+        method: "POST",
+        body: { connection_ids: connectionIds },
+      }),
+      invalidatesTags: (result, error, arg) => [
+        { type: "Database", id: `LIST-${arg.workspaceId}` },
+      ],
+    }),
     getDatabase: builder.query<DatabaseConnectionDetail, string>({
       query: (connectionId) => `/databases/${connectionId}`,
       providesTags: (result, error, connectionId) => [{ type: "Database", id: connectionId }],
@@ -662,6 +701,8 @@ export const {
   useGetWorkspaceChartsQuery,
   useGetWorkspaceReportsQuery,
   useGetFilesQuery,
+  useGetImportableFilesQuery,
+  useImportWorkspaceFilesMutation,
   usePresignUploadMutation,
   useConnectGoogleSheetMutation,
   useRefreshGoogleSheetMutation,
@@ -706,6 +747,8 @@ export const {
   useGetUsageQuery,
   useSubmitFeedbackMutation,
   useGetDatabasesQuery,
+  useGetImportableDatabasesQuery,
+  useImportWorkspaceDatabasesMutation,
   useGetDatabaseQuery,
   useTestDatabaseConnectionMutation,
   useCreateDatabaseConnectionMutation,

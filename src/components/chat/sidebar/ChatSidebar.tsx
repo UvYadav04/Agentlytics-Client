@@ -49,7 +49,7 @@ export default function ChatSidebar({
   onSelectWorkspace: (id: string) => void;
   onSelectChat: (id: string | null) => void;
   onNewChat: () => void;
-  onConnectDatabase: (reconnectTarget?: DatabaseConnection | null) => void;
+  onConnectDatabase: (reconnectTarget?: DatabaseConnection | null, mode?: "new" | "import") => void;
 }) {
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false);
